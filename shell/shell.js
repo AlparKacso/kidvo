@@ -287,6 +287,13 @@
     rec.task.classList.remove('min');
     fitStage(rec);
     focus(id);
+    keysTo(rec);
+  }
+
+  // A game that comes on screen gets the keyboard, so arrow keys reach it without a click inside first.
+  // Only on open and restore: a click on a window's title bar must keep its own focus.
+  function keysTo(rec) {
+    if (rec?.frame && !rec.minimized) rec.frame.focus({ preventScroll: true });
   }
 
   // On the games page one game at a time is on the stage; the others wait, minimized, behind their cards.
@@ -429,6 +436,9 @@
     });
     registerFrame(frame, appId, rec.id);
     playStart(rec);
+    keysTo(rec);
+    // Safari drops the focus while the frame loads its page, so give it again once it has.
+    frame.addEventListener('load', () => { if (focusedId === rec.id) keysTo(rec); }, { once: true });
     return rec;
   }
 
