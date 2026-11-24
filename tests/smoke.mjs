@@ -92,8 +92,13 @@ async function run(name) {
     await page.locator(frame).waitFor({ state: 'visible', timeout: 3000 });
     await page.waitForFunction(sel => document.activeElement === document.querySelector(sel), frame, { timeout: 2000 })
       .catch(() => { throw new Error('the game frame did not get the keyboard focus'); });
-    await page.click('.win:not([hidden]) [data-act="back"]');
-    await page.waitForFunction(() => !document.getElementById('desktop').classList.contains('staged'), null, { timeout: 3000 });
+    // With the keyboard in the game, Escape still goes back to the games, and the keyboard lands on the game's card.
+    await page.waitForTimeout(300); // the game's SDK is running by now
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('desktop').classList.contains('staged'), null, { timeout: 3000 })
+      .catch(() => { throw new Error('Escape inside the game did not go back to the games'); });
+    await page.waitForFunction(id => document.activeElement === document.querySelector(`#play .card[data-app="${id}"] .card-play`), id, { timeout: 2000 })
+      .catch(() => { throw new Error('after Escape the keyboard did not land on the game card'); });
   });
 
   // Game plays are counted without names or IDs (counter/), and only on kidvo.eu. Here a stand-in config points the
