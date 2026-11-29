@@ -178,7 +178,7 @@
     const which = e.target.closest('[data-shell]')?.dataset.shell;
     if (!which) return;
     closeStart();
-    ({ about: openAbout, grownups: openGrownups, build: openBuild })[which]?.();
+    openShellWindow(which);
   });
 
   /* ---------------- windows ---------------- */
@@ -582,7 +582,10 @@
     rec.node.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openApp(b.dataset.open)));
     rec.node.querySelectorAll('[data-parents]').forEach(b => b.addEventListener('click', () => openParents(b.dataset.parents)));
     rec.node.querySelectorAll('[data-teachers]').forEach(b => b.addEventListener('click', openTeachers));
+    rec.node.querySelectorAll('[data-shell]').forEach(b => b.addEventListener('click', () => openShellWindow(b.dataset.shell)));
   }
+  // The built-in windows a [data-shell] button can open: in the start menu, the games page and other windows.
+  const openShellWindow = which => ({ about: openAbout, grownups: openGrownups, build: openBuild, crew: openCrew })[which]?.();
 
   function openAbout() {
     const first = games().find(a => a.id === CFG.startApp) || games()[0];
@@ -666,9 +669,100 @@
           <a class="btn alt" href="${esc(repo)}/issues/new?template=app-idea.yml" target="_blank" rel="noopener">${t('suggest')}</a>
           <a class="btn alt" href="${esc(repo)}/issues?q=is%3Aissue%20is%3Aopen%20label%3Aidea" target="_blank" rel="noopener">${t('openIdeas')}</a>
         </div>
+        <p>${t('crewSee')}</p>
+        <div class="btn-row"><button class="btn alt" type="button" data-shell="crew">${t('menuCrew')}</button></div>
         <p class="small">${t('buildAge')}</p>
       </div>`, openBuild);
   }
+
+  // Everyone who helped build kidvo (shell/contributors.js), each with a pixel buddy and a title for what they did.
+  // For children too: names are plain text with no links, like the game credits, and there are no counts or ranks.
+  function openCrew() {
+    const people = window.KIDVO_CONTRIBUTORS || [];
+    const list = items => { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch { return items.join(', '); } };
+    // Languages are named in the reader's language ("Hungarian" in English, "magyar" in Hungarian).
+    const langName = l => { try { return new Intl.DisplayNames([lang], { type: 'language' }).of(l); } catch { return I18N.languages[l] || l; } };
+    const what = d => list(d.kind === 'lang'
+      ? (d.langs || []).map(langName)
+      : (d.apps || []).map(id => (apps.get(id) ? appText(apps.get(id), 'name') : id)));
+    openBuiltin('crew', T('crewTitle'), 560, 560, () => html`
+      <div class="doc crew">
+        <h2>${t('crewH')}</h2>
+        <p class="lede">${t('crewLede')}</p>
+        <ul class="crew-list">
+          ${people.map(p => `<li class="crew-card">${buddySvg(p.name)}
+            <div class="crew-text">
+              <b class="crew-name">${esc(p.name)}</b>
+              <span class="crew-titles">${[...new Set(p.did.map(d => d.kind))].map(k => `<span class="crew-title">${t('crew_' + k)}</span>`).join('')}</span>
+              ${p.did.map(d => `<small>${t('crewDid_' + d.kind, { list: what(d) })}</small>`).join('')}
+            </div></li>`).join('')}
+        </ul>
+        <p>${t('crewJoin')}</p>
+        <div class="btn-row"><button class="btn" type="button" data-shell="build">${t('menuBuild')}</button></div>
+        <p class="small">${t('crewOptOut')}</p>
+      </div>`, openCrew);
+  }
+
+  // A pixel buddy from a name: the same name always draws the same buddy. A mirrored body with a head shape,
+  // antennae or ears, arms, feet or a hover spark, eyes and a mouth, all picked by a small generator seeded from
+  // the name. Letters: b body, a accent, k ink (outline and face), w white.
+  const BUDDY_COLORS = [['#ffd23f', '#ff6b5b'], ['#7be0c3', '#6f7bd6'], ['#ff8fab', '#ffd23f'], ['#9fa8ff', '#7be0c3'],
+    ['#ffb04a', '#e7ddff'], ['#e7ddff', '#ff8fab'], ['#b6e36b', '#ffd23f'], ['#ff6b5b', '#ffd23f']];
+  function buddy(name) {
+    let s = 2166136261; // FNV-1a hash of the name, then mulberry32 steps
+    for (const ch of name) s = Math.imul(s ^ ch.codePointAt(0), 16777619) >>> 0;
+    const rnd = n => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let x = Math.imul(s ^ (s >>> 15), s | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) % n;
+    };
+    const W = 15, H = 14, c = 7, top = 4, bottom = 10;
+    const g = Array.from({ length: H }, () => Array(W).fill('.'));
+    const set = (x, y, v) => { if (y >= 0 && y < H && x >= 0 && x <= c) { g[y][x] = v; g[y][W - 1 - x] = v; } };
+    const left = 4 - rnd(2);
+    for (let y = top; y <= bottom; y++) for (let x = left; x <= c; x++) set(x, y, 'b');
+    const shape = rnd(3); // box, rounded, dome
+    if (shape > 0) { set(left, top, '.'); set(left, bottom, '.'); }
+    if (shape === 2) for (let x = left + 2; x <= c; x++) set(x, top - 1, 'b');
+    const crown = shape === 2 ? top - 1 : top;
+    const head = rnd(4); // nothing, one antenna, two antennae, ears
+    if (head === 1) { set(c, crown - 1, 'b'); set(c, crown - 2, 'a'); }
+    if (head === 2) { set(left + 2, crown - 1, 'b'); set(left + 2, crown - 2, 'a'); }
+    if (head === 3) { set(left + 1, top - 1, 'b'); set(left + 1, top - 2, 'b'); }
+    const arms = rnd(3); // none, out, up
+    if (arms === 1) { set(left - 1, top + 4, 'b'); set(left - 2, top + 4, 'b'); }
+    if (arms === 2) { set(left - 1, top + 4, 'b'); set(left - 2, top + 4, 'b'); set(left - 2, top + 3, 'b'); }
+    const feet = rnd(3); // two feet, a wheel, a hover spark
+    if (feet === 0) { set(left + 1, bottom + 1, 'b'); set(left + 2, bottom + 1, 'b'); }
+    if (feet === 1) { set(c - 1, bottom + 1, 'k'); set(c, bottom + 1, 'k'); set(c, bottom + 2, 'k'); }
+    if (feet === 2) set(c, bottom + 2, 'a');
+    // An ink outline around everything coloured, like the 2px borders of the windows.
+    const solid = (x, y) => g[y]?.[x] === 'b' || g[y]?.[x] === 'a';
+    const edge = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (g[y][x] === '.' && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) edge.push([x, y]);
+    }
+    edge.forEach(([x, y]) => { g[y][x] = 'k'; });
+    // The face, inside the body.
+    const ey = top + 2, my = top + 5;
+    const eyes = rnd(4); // dots, big eyes, visor, happy arches
+    if (eyes === 0) set(c - 2, ey, 'k');
+    if (eyes === 1) { set(c - 3, ey, 'w'); set(c - 2, ey, 'w'); set(c - 3, ey + 1, 'w'); set(c - 2, ey + 1, 'k'); }
+    if (eyes === 2) { for (let x = left + 1; x <= c; x++) set(x, ey, 'k'); set(c - 2, ey, 'w'); }
+    if (eyes === 3) { set(c - 2, ey, 'k'); set(c - 3, ey + 1, 'k'); set(c - 1, ey + 1, 'k'); }
+    const mouth = rnd(4); // smile, o, teeth, flat
+    if (mouth === 0) { set(c - 1, my, 'k'); set(c, my, 'k'); set(c - 2, my - 1, 'k'); }
+    if (mouth === 1) set(c, my, 'k');
+    if (mouth === 2) { set(c - 2, my, 'k'); set(c - 1, my, 'w'); set(c, my, 'k'); }
+    if (mouth === 3) { set(c - 1, my, 'k'); set(c, my, 'k'); }
+    if (rnd(2)) set(c - 3, my - 1, 'a'); // cheeks
+    return { rows: g.map(r => r.join('')), colors: BUDDY_COLORS[rnd(BUDDY_COLORS.length)] };
+  }
+  const buddySvg = name => {
+    const { rows, colors } = buddy(name);
+    return `<span class="buddy" style="--b:${colors[0]};--a:${colors[1]}">${pixelSvg(rows, 4)}</span>`;
+  };
 
   function openInfo(appId) {
     const app = apps.get(appId);
@@ -821,6 +915,7 @@
           <button class="btn alt" type="button" data-shell="about">${t('menuAbout')}</button>
           <button class="btn alt" type="button" data-shell="grownups">${t('menuGrownups')}</button>
           <button class="btn alt" type="button" data-shell="build">${t('menuBuild')}</button>
+          <button class="btn alt" type="button" data-shell="crew">${t('menuCrew')}</button>
         </div>
         <p class="play-note">${t('priv1')}</p>
       </div>`.firstElementChild;
@@ -850,10 +945,7 @@
       // The tips follow the third game and Vo's note the fourth (or the last games, when there are fewer).
       tiles.insertBefore(card, i < 3 ? guide1 : i === 3 ? guide2 : null);
     });
-    page.querySelector('.play-foot').addEventListener('click', e => {
-      const which = e.target.closest('[data-shell]')?.dataset.shell;
-      ({ about: openAbout, grownups: openGrownups, build: openBuild })[which]?.();
-    });
+    page.querySelector('.play-foot').addEventListener('click', e => openShellWindow(e.target.closest('[data-shell]')?.dataset.shell));
     pageEl.replaceChildren(page);
     playEl.scrollTop = top;
     markCards();
