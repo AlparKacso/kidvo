@@ -30,7 +30,6 @@ kidvoStrings('hu', {
   intro_follow: 'Fedezzük fel, kis lépésekben!',
   from_mira: 'Mira: {text}',
   from_tavi: 'Tavi: {text}',
-  from_ai: 'Gyakorló AI: {text}',
   panel_name: 'CHECK-3',
   panel_tag: "Gyakorló AI",
   reply_label: 'Válaszolj!',

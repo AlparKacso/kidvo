@@ -18,8 +18,8 @@
     if (!game.state.allowAI) return t('ai_try_first');
     return '';
   }
-  const aiText = () => ({ tag: t('panel_tag'), ask: askStatus() });
-  function scroll() { const log = chat.querySelector('.kai-log'); log.scrollTop = log.scrollHeight; }
+  const aiText = () => ({ ask: askStatus() });
+  function scroll() { log.scrollTop = log.scrollHeight; }
   function placeBird(x, y) {
     position = { x: Math.max(5, Math.min(95, x)), y: Math.max(10, Math.min(95, y)) };
     bird.style.left = position.x + '%'; bird.style.top = position.y + '%';
@@ -68,7 +68,7 @@
     finishAction();
   }
   const ai = kidvoAI.create(chat, {
-    name: t('panel_name'), sparks: null, thinkMs: 250, typeMs: 9,
+    sparks: null, thinkMs: 250, typeMs: 9,
     text: aiText(),
     questions: () => (game?.options() || []).filter(option => option.action === 'ai').map(option => {
       const remaining = game.remaining();
@@ -77,12 +77,33 @@
         label: () => t('ai_ask', { n: remaining }),
         answer: () => {
           aiStory = game.act(option);
-          return { text: render(aiStory.parts.filter(part => part.speaker === 'ai')), wrong: !!aiStory.wrong, flaggable: false };
+          const reply = aiStory.parts.find(part => part.speaker === 'ai');
+          return { text: () => t(reply.key, reply.vars), wrong: !!aiStory.wrong, flaggable: false };
         }
       };
     }),
     onAnswer: () => { tell(aiStory); finishAction(); }
   });
+  const log = chat.querySelector('.kai-log');
+  const replyHeader = chat.querySelector('.kai-head');
+  replyHeader.remove();
+  replyHeader.querySelector('.kai-sparks').remove();
+  function translateReplyHeader(header) {
+    header.querySelector('.kai-name').textContent = t('panel_name');
+    header.querySelector('.kai-tag').textContent = t('panel_tag');
+  }
+  // The shared panel adds the AI reply as soon as it starts thinking.
+  new MutationObserver(records => {
+    for (const { addedNodes } of records) {
+      for (const reply of addedNodes) {
+        if (!reply.matches?.('.kai-a:not(.sys)')) continue;
+        const header = replyHeader.cloneNode(true);
+        translateReplyHeader(header);
+        reply.prepend(header);
+        scroll();
+      }
+    }
+  }).observe(log, { childList: true });
   const choices = document.createElement('div');
   choices.className = 'story-choices';
   chat.querySelector('.kai-ask').prepend(choices);
@@ -96,7 +117,6 @@
     document.querySelectorAll('.door').forEach(button => { button.textContent = t(lessons.find(item => item.id === button.dataset.lesson).title); });
     $('room-label').textContent = t('room_title'); bird.setAttribute('aria-label', t('bird_label'));
     chat.setAttribute('aria-label', t('conversation'));
-    chat.querySelector('.kai-name').textContent = t('panel_name');
     for (const id of Object.keys(places)) {
       const button = $('place-' + id); button.textContent = t(places[id].label);
       button.classList.toggle('required', !!game?.state.awaiting && game.place() === id);
@@ -194,5 +214,10 @@
   chat.addEventListener('pointerdown', () => { keyboard = false; });
   $('restart').addEventListener('click', () => begin(true));
   showDoors();
-  kidvo.onLang(() => { const log = chat.querySelector('.kai-log'); const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 8; update(); if (atEnd) scroll(); });
+  kidvo.onLang(() => {
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 8;
+    log.querySelectorAll('.kai-head').forEach(translateReplyHeader);
+    update();
+    if (atEnd) scroll();
+  });
 })();

@@ -49,11 +49,14 @@ main { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .objective { margin: 4px auto 7px; max-width: 560px; padding: 5px 9px; border: 1px solid #b79a72; border-radius: 4px; background: #fff4d8; color: #68513f; font-size: 12px; }
 #conversation { flex: 1; min-height: 0; height: auto; border: 0; border-top: 2px solid var(--ink); background: var(--paper); font: 14px/1.45 system-ui, sans-serif; }
 #conversation .kai-head { padding: 5px 12px; background: #242935; border-bottom: 1px solid #171c27; }
+#conversation .kai-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 #conversation .kai-name { color: #fffaf0; font: 800 11px var(--mono); }
-#conversation .kai-tag { color: #dce6e7; font-size: 10px; letter-spacing: 0; text-transform: none; }
+#conversation .kai-tag { display: block; color: #dce6e7; font-size: 10px; letter-spacing: 0; text-transform: none; }
 #conversation .kai-log { min-height: 52px; padding: 10px 12px; gap: 8px; }
 #conversation .kai-q { max-width: 90%; padding: 7px 10px; border: 1px solid #b79849; background: #fff0bd; color: var(--ink); overflow-wrap: anywhere; }
 #conversation .kai-a { max-width: 100%; gap: 5px; }
+#conversation .kai-a:not(.sys) { gap: 0; }
+#conversation .kai-a:not(:last-child) .kai-eye { animation: none; }
 #conversation .kai-a.sys p { margin: 0; padding: 8px 10px; border: 1px solid #c6d4c6; border-radius: 5px; background: #fff; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 #conversation .kai-a:not(.sys) p { white-space: pre-wrap; overflow-wrap: anywhere; }
 #conversation .kai-ask { flex: 0 1 auto; min-height: 0; max-height: 76%; padding: 7px 12px 10px; overflow-y: auto; border-top: 1px solid #b9ccbd; background: #edf2e6; }

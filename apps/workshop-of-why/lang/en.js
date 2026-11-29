@@ -30,7 +30,6 @@ kidvoStrings('en', {
   intro_follow: 'Let us investigate. One small step at a time.',
   from_mira: 'Mira: {text}',
   from_tavi: 'Tavi: {text}',
-  from_ai: 'Practice AI: {text}',
   panel_name: 'CHECK-3',
   panel_tag: "Practice AI",
   reply_label: 'Choose your reply.',
