@@ -64,9 +64,14 @@ jobs:
 
       - name: Static checks (manifest, size, no outside links, only own folder)
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          IS_PR: ${{ github.event_name == 'pull_request' }}
           ALLOW_CORE: ${{ contains(github.event.pull_request.labels.*.name, 'core') }}
-        run: node scripts/check.mjs
+        # A pull request runs on its merge commit; the first parent is the main it was merged onto.
+        # Not github.event.pull_request.base.sha: that can be weeks old, and then every change made on
+        # main since looks like part of the pull request (Workshop of Why, 52 files, 2026-11-29).
+        run: |
+          if [ "$IS_PR" = true ]; then export BASE_SHA="$(git rev-parse HEAD^1)"; fi
+          node scripts/check.mjs
 
       - name: Safety rules still catch known tricks
         run: node tests/rules.mjs
