@@ -82,7 +82,7 @@ apps/my-game/
 
 You get the credit: `author.name` appears on your game's window as "by <name>" (use your GitHub username or the name you want children to see), and `author.url` (for example your GitHub profile) is linked from the game's info window. Both must be suitable for children: the curator checks them, and a name may only use letters, digits, spaces and `. _ - '`.
 
-Once your pull request is merged, you also get a card with your own pixel buddy in the "Who builds kidvo" window on kidvo.eu, whatever you contributed (a game, a translation, a fix). Your name is shown as plain text, with no link. If you'd rather not be listed, say so in your pull request.
+Once your pull request is merged, you also get a line with your own pixel buddy in the "Who builds kidvo" window on kidvo.eu, whatever you contributed (a game, a translation, a fix). Your name is shown as plain text, with no link. If you'd rather not be listed, say so in your pull request.
 
 Robot Maze (`apps/maze`) is the reference game. Copy its patterns.
 

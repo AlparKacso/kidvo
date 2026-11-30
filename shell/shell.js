@@ -675,27 +675,20 @@
       </div>`, openBuild);
   }
 
-  // Everyone who helped build kidvo (shell/contributors.js), each with a pixel buddy and a title for what they did.
-  // For children too: names are plain text with no links, like the game credits, and there are no counts or ranks.
+  // Everyone who helped build kidvo (shell/contributors.js): one row each, a small pixel buddy, the name and one
+  // line on how they help. For children too: names are plain text with no links, and there are no counts or ranks.
   function openCrew() {
     const people = window.KIDVO_CONTRIBUTORS || [];
-    const list = items => { try { return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items); } catch { return items.join(', '); } };
-    // Languages are named in the reader's language ("Hungarian" in English, "magyar" in Hungarian).
-    const langName = l => { try { return new Intl.DisplayNames([lang], { type: 'language' }).of(l); } catch { return I18N.languages[l] || l; } };
-    const what = d => list(d.kind === 'lang'
-      ? (d.langs || []).map(langName)
-      : (d.apps || []).map(id => (apps.get(id) ? appText(apps.get(id), 'name') : id)));
-    openBuiltin('crew', T('crewTitle'), 560, 560, () => html`
+    const face = p => (p.face === 'vo'
+      ? '<span class="buddy"><img src="shell/vo.svg" alt="" width="26" height="26"></span>'
+      : buddySvg(p.name));
+    openBuiltin('crew', T('crewTitle'), 460, 520, () => html`
       <div class="doc crew">
         <h2>${t('crewH')}</h2>
         <p class="lede">${t('crewLede')}</p>
         <ul class="crew-list">
-          ${people.map(p => `<li class="crew-card">${buddySvg(p.name)}
-            <div class="crew-text">
-              <b class="crew-name">${esc(p.name)}</b>
-              <span class="crew-titles">${[...new Set(p.did.map(d => d.kind))].map(k => `<span class="crew-title">${t('crew_' + k)}</span>`).join('')}</span>
-              ${p.did.map(d => `<small>${t('crewDid_' + d.kind, { list: what(d) })}</small>`).join('')}
-            </div></li>`).join('')}
+          ${people.map(p => `<li class="crew-row">${face(p)}<b class="crew-name">${esc(p.name)}</b>
+            <span class="crew-help">${(p.help || []).map(k => t('crewHelp_' + k)).join(' · ')}</span></li>`).join('')}
         </ul>
         <p>${t('crewJoin')}</p>
         <div class="btn-row"><button class="btn" type="button" data-shell="build">${t('menuBuild')}</button></div>
@@ -761,7 +754,7 @@
   }
   const buddySvg = name => {
     const { rows, colors } = buddy(name);
-    return `<span class="buddy" style="--b:${colors[0]};--a:${colors[1]}">${pixelSvg(rows, 4)}</span>`;
+    return `<span class="buddy" style="--b:${colors[0]};--a:${colors[1]}">${pixelSvg(rows, 2)}</span>`;
   };
 
   function openInfo(appId) {

@@ -551,12 +551,12 @@ async function run(name) {
     if (await page.evaluate(() => window.kidvoShell.view()) === 'play') await page.click('#play [data-shell="crew"]');
     else { await page.click('#start-btn'); await page.click('#start-menu [data-shell="crew"]'); }
     const want = await page.evaluate(() => window.KIDVO_CONTRIBUTORS.length);
-    const cards = page.locator('.win .crew-card');
-    await cards.first().waitFor({ timeout: 3000 });
-    const got = await cards.count();
-    const buddies = await page.locator('.win .crew-card .buddy svg rect').count();
+    const rows = page.locator('.win .crew-row');
+    await rows.first().waitFor({ timeout: 3000 });
+    const got = await rows.count();
+    const faces = await page.locator('.win .crew-row .buddy :is(svg, img)').count();
     if (got !== want || !want) throw new Error(`the team window shows ${got} of ${want} contributors`);
-    if (!buddies) throw new Error('the team window drew no pixel buddies');
+    if (faces !== got) throw new Error(`the team window drew ${faces} faces for ${got} people`);
   });
 
   // Phones: every game must fit a 360 px wide screen without sideways scrolling. An Explorer is playing: their
