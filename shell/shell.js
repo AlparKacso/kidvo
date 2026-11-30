@@ -1253,7 +1253,9 @@
   });
   window.addEventListener('pagehide', () => { for (const id of plays.keys()) playSend(id); });
 
-  /* ---------------- deep links: #maze.map opens those apps ---------------- */
+  /* ---------------- deep links: #maze.map opens those apps, #team the "Who builds kidvo" window ---------------- */
+  // Built-in windows a link can open, for posts that thank contributors. They are not written back to the address.
+  const LINK_WINDOWS = { team: 'crew' };
   let syncing = false;
   function syncHash() {
     if (syncing) return;
@@ -1264,10 +1266,12 @@
     let hash = '';
     try { hash = decodeURIComponent(location.hash.slice(1)); } catch { /* malformed link like #%: open nothing */ }
     const ids = hash.split('.').filter(id => apps.has(id));
+    const builtins = hash.split('.').filter(k => Object.hasOwn(LINK_WINDOWS, k));
     syncing = true;
     ids.forEach(openApp);
+    builtins.forEach(k => openShellWindow(LINK_WINDOWS[k]));
     syncing = false;
-    return ids.length > 0;
+    return ids.length + builtins.length > 0;
   }
 
   /* ---------------- clock ---------------- */
