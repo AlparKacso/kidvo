@@ -557,6 +557,11 @@ async function run(name) {
     const faces = await page.locator('.win .crew-row .buddy :is(svg, img)').count();
     if (got !== want || !want) throw new Error(`the team window shows ${got} of ${want} contributors`);
     if (faces !== got) throw new Error(`the team window drew ${faces} faces for ${got} people`);
+    // kidvo.eu/#team, the link used in posts, opens the same window.
+    const tp = await desk.newPage();
+    await tp.goto(SITE + '/#team');
+    await tp.locator('.win .crew-row').first().waitFor({ timeout: 3000 });
+    await tp.close();
   });
 
   // Phones: every game must fit a 360 px wide screen without sideways scrolling. An Explorer is playing: their
