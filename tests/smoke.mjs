@@ -547,6 +547,18 @@ async function run(name) {
     await page.locator(`.win iframe[src="teachers/${lang}.html"]`).waitFor({ state: 'visible', timeout: 3000 });
   });
 
+  await step('the team window shows every contributor with a pixel buddy', async () => {
+    if (await page.evaluate(() => window.kidvoShell.view()) === 'play') await page.click('#play [data-shell="crew"]');
+    else { await page.click('#start-btn'); await page.click('#start-menu [data-shell="crew"]'); }
+    const want = await page.evaluate(() => window.KIDVO_CONTRIBUTORS.length);
+    const rows = page.locator('.win .crew-row');
+    await rows.first().waitFor({ timeout: 3000 });
+    const got = await rows.count();
+    const faces = await page.locator('.win .crew-row .buddy :is(svg, img)').count();
+    if (got !== want || !want) throw new Error(`the team window shows ${got} of ${want} contributors`);
+    if (faces !== got) throw new Error(`the team window drew ${faces} faces for ${got} people`);
+  });
+
   // Phones: every game must fit a 360 px wide screen without sideways scrolling. An Explorer is playing: their
   // letters are the biggest, and the games start straight away instead of asking who is playing.
   for (const [label, viewport] of [['phone', { width: 360, height: 640 }], ['phone landscape', { width: 740, height: 360 }]]) {
