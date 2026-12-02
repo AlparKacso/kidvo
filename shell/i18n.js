@@ -348,8 +348,8 @@ window.KIDVO_I18N = {
       heroP: 'În fiecare joc te ajută un AI de exercițiu. Uneori greșește. Îl prinzi?',
       voH: 'Vo crește.', voP: 'Cu fiecare rundă terminată crește puțin. Atinge-l ca să primească o gustare, ține-l apăsat ca să-i vezi garajul.',
       playBtn: 'Joacă', continueBtn: 'Continuă', backToGames: 'Înapoi la jocuri'
-    }
-  es: {
+    },
+    es: {
       motto: 'Usa inteligencia artificial sabiamente. Sigue pensando por ti mismo.',
       tagline: 'juegos para pensar con IA',
       menuAbout: 'Sobre kidvo',
