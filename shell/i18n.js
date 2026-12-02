@@ -350,7 +350,7 @@ window.KIDVO_I18N = {
       playBtn: 'Joacă', continueBtn: 'Continuă', backToGames: 'Înapoi la jocuri'
     },
     es: {
-      motto: 'Usa inteligencia artificial sabiamente. Sigue pensando por ti mismo.',
+      motto: 'Usa inteligencia artificial sabiamente. Sigue pensando por tu mismo.',
       tagline: 'juegos para pensar con IA',
       menuAbout: 'Sobre kidvo',
       menuGrownups: 'Para adultos',
@@ -401,7 +401,7 @@ window.KIDVO_I18N = {
       safe3b: 'Todo es revisado.', safe3: 'Cada juego y cada frase se verifica antes de que se publique.',
       gamesH: 'Los Juegos',
       gamesModes: 'Cada juego tiene dos modos: Exploradores (7–9) e Investigadores (10–13). Su hijo elige una vez y cada juego sigue; se puede cambiar en la parte inferior de cualquier juego. Los exploradores también reciben letras más grandes, menos palabras y una tarjeta "cómo jugar". Donde el dispositivo tiene una voz para el idioma, un botón de altavoz en la barra superior lee los juegos en voz alta.',
-      teachersH: 'For teachers', teachersKit: 'kidvo in one lesson',
+      teachersH: 'Para maestros', teachersKit: 'kidvo en una lección',
       teachersP: 'Un plan de lección de 45 minutos en una página imprimible: qué juego para qué edad, cómo jugar con un proyector o en parejas, y preguntas para la clase.',
       buildH: 'Construye un juego',
       buildP: 'kidvo es fuente abierta. Cualquiera puede proponer un juego, y cada uno es revisado contra una carta corta. Los guías están en español.',
@@ -414,7 +414,7 @@ window.KIDVO_I18N = {
       buildWinAsk: "Si desea ayudar, construir un pequeño juego con nosotros - los detalles están abajo.",
       lookH: 'Lo que buscamos',
       look1: 'Un juego corto que practica una habilidad IA, como comprobar una respuesta o guardar un secreto.',
-      look2: 'Una práctica claramente etiquetada IA cuyas respuestas se escribe. Nunca una verdadera inteligencia artificial, y el juego no envía nada a ninguna parte.',
+      look2: 'Una práctica claramente etiquetada IA cuyas respuestas se escribe. Nunca es una verdadera inteligencia artificial, y el juego no envía nada a ninguna parte.',
       look3: 'English texts and a one-page guide for parents. We help with Hungarian and Romanian.',
       suggestP: 'No tienes Codigo? Sugere una idea para un juego. Una buena idea ayuda a contribuir.',
       suggest: 'Sugere un juego ', openIdeas: 'Ideas abiertas',
@@ -430,7 +430,7 @@ window.KIDVO_I18N = {
       crewOptOut: 'Los nombres provienen de solicitudes de tiradas fusionadas. Preguntanos y dejamos el tuyo fuera: hello@kidvo.eu.',
       viewLabel: 'Ver', viewGames: 'Juegos', viewDesktop: 'Escritorio',
       heroFor: 'Juegos para niños de edad {ages}',
-      heroP: 'In every game a practice AI tries to help you. Sometimes it is wrong. Can you catch it?',
+      heroP: 'En cada juego una práctica IA trata de ayudarle. A veces es mal. ¿Puedes atraparla?',
       voH: 'Vo crece.', voP: 'Cada ronda que acabas lo hace crecer. Pégale un bocadillo, agárrenlo para ver su garaje.',
       playBtn: 'Juega', continueBtn: 'Continue', backToGames: 'Vuelve a los juegos'
     },
