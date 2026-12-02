@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://kidvo.eu data: blob:; script-src 'self' https://kidvo.eu 'unsafe-inline'; style-src 'self' https://kidvo.eu 'unsafe-inline'; img-src 'self' https://kidvo.eu data: blob:; media-src 'self' https://kidvo.eu data: blob:; font-src 'self' https://kidvo.eu data:; connect-src 'self' https://kidvo.eu; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat Scan Maze</title>
+<script src="../../shell/sdk.js"></script>
+<script src="../../shell/ask-ai.js"></script>
+<!-- FEAScript 0.4.3, lite build (feascript-lite.umd.min.js from the npm package feascript@0.4.3, unchanged; MIT) -->
+<script src="feascript-lite.umd.min.js"></script>
+<script src="scan.js"></script>
+<script src="lang/en.js"></script>
+<style>
+  :root { --bg: #fff4e6; --ink: #191833; --trail: #ffe0b8; --cold: #2e3250; --hot: #ff6b5b; --sun: #ffd23f; --soft: #6a5a4b;
+          --paper: #fff; --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; --sans: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 var(--sans); }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); height: 100%; }
+  .play { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-width: 0; min-height: 0; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 13px var(--mono); font-variant-numeric: tabular-nums; }
+  header b { font-size: 16px; }
+  .goal { font: 600 12px var(--sans); color: var(--soft); }
+  .board { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; }
+  canvas { max-width: 100%; max-height: 100%; touch-action: none; outline: none; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  canvas:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  canvas.bump { animation: bump .18s; }
+  @keyframes bump { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .pad { display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 36px); gap: 4px; }
+  .pad button { font: 800 15px var(--mono); border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .pad button:active { background: var(--trail); }
+  .pad [data-d="up"] { grid-column: 2; }
+  .pad [data-d="left"] { grid-column: 1; grid-row: 2; }
+  .pad [data-d="down"] { grid-column: 2; grid-row: 2; }
+  .pad [data-d="right"] { grid-column: 3; grid-row: 2; }
+  .scan { display: grid; gap: 2px; justify-items: center; }
+  #scan { display: flex; align-items: center; gap: 8px; font: 800 14px/1.1 var(--mono); padding: 6px 12px 6px 8px; background: var(--hot); color: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+  #scan:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  #scan svg { width: 28px; height: 28px; flex: none; }
+  #scan:disabled { background: #c9b9a8; color: var(--ink); cursor: default; box-shadow: none; }
+  /* The same in both bands, so it does not move when a child changes who is playing */
+  .scan .why { font: 700 14px/1.2 var(--sans); background: none; border: 0; box-shadow: none; color: var(--ink); text-decoration: underline; cursor: pointer; padding: 4px 2px; }
+  .whycard .more { display: grid; gap: 8px; font-size: 14px; }
+  [data-band="investigators"] .howto li { font-size: 15px; }
+  .scan .verdict { font: 700 13px/1.3 var(--sans); text-align: center; max-width: 260px; min-height: 0; }
+  .scan small { font: 700 11px var(--mono); color: var(--soft); min-height: 1.4em; text-align: center; max-width: 260px; }
+  footer { display: flex; justify-content: space-between; gap: 8px; color: var(--soft); font: 11px var(--mono); flex-wrap: wrap; }
+  footer button { font: 700 11px var(--mono); background: none; border: 0; color: var(--soft); text-decoration: underline; cursor: pointer; padding: 0; }
+  footer .links { display: flex; gap: 12px; }
+  #hunch { min-height: 0; border-width: 0 0 0 2px !important; }
+
+  /* cards: who is playing, how to play, end of a level */
+  .card-wrap { position: fixed; inset: 0; z-index: 20; display: flex; overflow-y: auto; background: rgba(255, 244, 230, .88); padding: 12px; }
+  .card { margin: auto; width: min(100%, 360px); background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 16px; display: grid; gap: 10px; }
+  .card:focus { outline: none; }
+  .card h2 { margin: 0; font: 800 18px/1.2 var(--mono); }
+  .card p { margin: 0; }
+  .card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font: 800 13px/1 var(--mono); padding: 10px 14px; background: var(--sun); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+  .btn.alt { background: var(--paper); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+  .band { display: grid; gap: 2px; text-align: left; width: 100%; font-size: 16px; }
+  .band small { font: 600 14px var(--sans); }
+  .stat { display: flex; justify-content: space-between; font: 700 13px var(--mono); font-variant-numeric: tabular-nums; }
+  .earned { display: flex; flex-wrap: wrap; gap: 6px; }
+  .earned span { font: 800 12px/1 var(--mono); padding: 5px 7px; border: 2px solid var(--ink); background: var(--trail); }
+  .note { font-size: 13px; color: var(--soft); }
+  .feedback { font-weight: 700; }
+  .motto { font: 800 14px/1.3 var(--mono); }
+  .howto { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .howto li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; font: 600 17px/1.35 var(--sans); }
+  .howto .pic { width: 56px; height: 56px; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--ink); }
+  .howto .pic svg { width: 40px; height: 40px; }
+  .ask-toggle { display: none; }
+
+  /* Explorers (7–9) are learning to read: bigger, plain letters */
+  [data-band="explorers"] header { font-size: 15px; }
+  [data-band="explorers"] header b { font-size: 18px; }
+  [data-band="explorers"] .goal { display: block; font-size: 15px; }
+  [data-band="explorers"] #steps { white-space: nowrap; }
+  [data-band="explorers"] .card { font: 17px/1.45 var(--sans); }
+  [data-band="explorers"] .card h2 { font-size: 21px; }
+  [data-band="explorers"] .note { font-size: 16px; }
+  [data-band="explorers"] .stat { font: 600 16px var(--sans); }
+  [data-band="explorers"] .btn, [data-band="explorers"] #scan { font: 800 16px/1.2 var(--sans); }
+  [data-band="explorers"] .earned span { font: 800 14px/1 var(--sans); }
+  [data-band="explorers"] .ask-toggle { font: 800 16px var(--sans); }
+  [data-band="explorers"] #totals { display: none; }
+  [data-band="explorers"] footer .links { margin-left: auto; }
+
+  /* Phones (portrait): the maze gets the screen; HUNCH-7 slides up as a drawer */
+  @media (max-width: 620px) {
+    .game { grid-template-columns: 1fr; }
+    .play { padding-bottom: 54px; }
+    header { flex-wrap: wrap; }
+    .goal { display: block; }
+    #hunch { position: fixed; left: 0; right: 0; bottom: 48px; height: calc(72% - 48px); z-index: 10;
+             border-width: 2px 0 0 0 !important; box-shadow: 0 -6px 0 rgba(25, 24, 51, .25); transform: translateY(110%); transition: transform .2s ease-out; }
+    body.hunch-open #hunch { transform: none; }
+    .ask-toggle { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; height: 48px; align-items: center; justify-content: center; gap: 8px;
+                  border: 0; border-top: 2px solid var(--ink); background: var(--ink); color: var(--sun); font: 800 14px var(--mono); cursor: pointer; }
+    body.hunch-open .ask-toggle { background: var(--sun); color: var(--ink); }
+  }
+  /* Short landscape screens: maze on the left, controls in a narrow column, HUNCH-7 on the right */
+  @media (max-height: 480px) and (min-width: 621px) {
+    .play { display: grid; grid-template-columns: minmax(0, 1fr) 160px; grid-template-rows: auto 1fr auto; gap: 6px 10px; padding: 8px;
+            grid-template-areas: "board head" "board controls" "board foot"; }
+    .play > header { grid-area: head; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .goal { display: none; }
+    .board { grid-area: board; }
+    .controls { grid-area: controls; flex-direction: column; gap: 8px; }
+    .play > footer { grid-area: foot; flex-direction: column; gap: 4px; }
+    footer .links { flex-direction: column; gap: 4px; }
+    .game { grid-template-columns: minmax(0, 1fr) minmax(200px, 240px); }
+  }
+  @media (pointer: coarse) {
+    .pad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); gap: 6px; }
+    .pad button { font-size: 18px; }
+    #scan { min-height: 46px; }
+    .scan .why { min-height: 44px; }
+    footer button { padding: 10px 0; }
+    .btn { padding: 13px 16px; }
+  }
+  @media (pointer: coarse) and (max-height: 480px) {
+    .pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 40px); }
+    #scan { min-height: 44px; }
+  }
+  #hunch .kai-face { animation: hum 2.6s ease-in-out infinite; }
+  @keyframes hum { 50% { transform: translateY(-2px); } }
+  #scan svg { transition: transform .2s; }
+  #scan:not(:disabled):hover svg { transform: rotate(-6deg); }
+  #scan.working svg { animation: work .5s steps(2) infinite; }
+  @keyframes work { 50% { filter: brightness(1.5); transform: translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) {
+    #hunch .kai-face, #scan.working svg { animation: none; }
+    #hunch { transition: none; }
+    canvas.bump { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="game">
+  <section class="play" aria-label="Heat Scan Maze">
+    <header>
+      <span><b id="level"></b> <span class="goal" id="goal"></span></span>
+      <span id="steps"></span>
+    </header>
+    <p class="sr-only" id="said" role="status"></p>
+    <div class="board" id="board">
+      <canvas id="c" tabindex="0"></canvas>
+      <div class="card-wrap" id="overlay" hidden></div>
+    </div>
+    <div class="controls">
+      <div class="pad" id="pad">
+        <button type="button" data-d="up">↑</button>
+        <button type="button" data-d="left">←</button>
+        <button type="button" data-d="down">↓</button>
+        <button type="button" data-d="right">→</button>
+      </div>
+      <div class="scan">
+        <button type="button" id="scan"></button>
+        <p class="verdict" id="verdict" role="status"></p>
+        <small id="scan-info"></small>
+        <button type="button" class="why" id="why" hidden></button>
+      </div>
+    </div>
+    <footer>
+      <span id="totals"></span>
+      <span class="links"><button type="button" id="change-band"></button><button type="button" id="reset"></button></span>
+    </footer>
+  </section>
+  <aside id="hunch"></aside>
+</div>
+<button type="button" class="ask-toggle" id="ask-toggle" aria-controls="hunch" aria-expanded="false"></button>
+
+<script>
+(() => {
+  const t = (key, vars) => kidvo.t(key, vars);
+  const { DIRS, carve, distances, scan } = window.HeatScan;
+  FEAScript.logSystem('none');
+
+  /* ---------------- settings per age band ---------------- */
+  // A run is 5 levels. The maze grows; HUNCH-7 gets more often wrong for Investigators.
+  const LEVELS = 5;
+  const BANDS = {
+    // Explorers (7-9): wrong answers point into a wall, easy to see. The scan picture stays long.
+    explorers: { ages: '7–9', size: l => [4, 5, 5, 6, 6][l - 1], wrongChance: () => 0.35, sparks: 3, scans: () => 2, scanMs: 6000, wrongKind: 'wall' },
+    // Investigators (10-13): wrong answers lead into a dead end, believable until checked. The scan fades sooner.
+    // Levels 4 and 5 are bigger and get one scan (two with a Physicist bonus)
+    investigators: { ages: '10–13', size: l => [6, 7, 8, 11, 12][l - 1], wrongChance: l => [0.4, 0.4, 0.45, 0.5, 0.5][l - 1], sparks: 3, scans: l => (l >= 4 ? 1 : 2), scanMs: 3000, wrongKind: 'deadend' }
+  };
+  const FADE_MS = 1200; // the scan picture fades out over its last 1.2 s
+
+  const $ = id => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const cv = $('c'), ctx = cv.getContext('2d');
+
+  /* ---------------- pixel art (one letter per pixel, as kidvo.sprite) ---------------- */
+  const PIXELS = { K: '#191833', W: '#ffffff', R: '#ff6b5b', Y: '#ffd23f', O: '#ff9a3c', B: '#5aa2ec', b: '#2f6fb8', G: '#9aa3c7', g: '#6c7499', M: '#7be0c3' };
+  // The probe: a small rover with a thermometer on its back. It walks the maze; the heat scan comes from it
+  const PROBE = ['......K...', '.....KRK..', '.....KWK..', '..KKKKWKK.', '.KBBBBBBBK', 'KBWWKBWWKK', 'KBWWKBWWKK', 'KBBBBBBBBK', '.KbbbbbbK.', '.KK....KK.'];
+  // The heat source at the goal: a glowing hot plate
+  const SOURCE = ['..K..K..K..', '...O..O..O.', '..O..O..O..', '...........', 'KKKKKKKKKKK', 'KRRRRRRRRRK', 'KRYYYYYYYRK', 'KRRRRRRRRRK', 'KKKKKKKKKKK', '.K.......K.'];
+  // The hot plate's second frame: its heat waves shimmer
+  const SOURCE2 = ['...O..O..O.', '..O..O..O..', '...O..O..O.', '...........', 'KKKKKKKKKKK', 'KRRRRRRRRRK', 'KRYYYYYYYRK', 'KRRRRRRRRRK', 'KKKKKKKKKKK', '.K.......K.'];
+  // HUNCH-7, the practice AI: a box with a dial that guesses. Its needle is the LED that blinks while it thinks
+  const HUNCH = ['.KKKKKKKKKK.', 'KGGGGGGGGGGK', 'KGKKKKKKKKGK', 'KGKWWWWWWKGK', 'KGKWWWRWWKGK', 'KGKWWRWWWKGK', 'KGKWRWWWWKGK', 'KGKKKKKKKKGK', 'KGGGGGGGGGGK', 'KGgYGgYGgYGK', 'KKKKKKKKKKKK', '.KK......KK.'];
+  // MESH, the simulation computer that runs the heat scan. It is not an AI: it does not guess, it solves the heat
+  // equation. Its pixel art is from Critical Mesh (Tri's Lab by FEAScript, CC BY 4.0), with that game's colours
+  const MESH = ['..kkkkkkkkkkkk..', '.kuuuuuuuuuuuuk.', '.kuZZZZZZZZZZuUk', '.kuZZZZZZZZZZuUk', '.kuZZzzZZZzzZuUk', '.kuZZzzZZZzzZuUk',
+    '.kuZZZZZZZZZZuUk', '.kuZZZZZZZZZZuUk', '.kuZZzZZZZZzZuUk', '.kuZZZzzzzzZZuUk', '.kuZZZZZZZZZZuUk', '.kuuuuuuuurRuuUk',
+    '.kUUUUUUUUUUUUUk', '..kkkkkUUkkkkkk.', '....kNNNNNNk....', '...kkkkkkkkkk...'];
+  const MESH_COLORS = { k: '#0e0e12', u: '#b0b4bc', U: '#6b6f78', Z: '#0d3b2c', z: '#2fcf93', r: '#c8003f', R: '#ff5c8d', N: '#4d4d4d' };
+  const pixels = (rows, scale) => rows === MESH ? kidvo.sprite(rows, { colors: MESH_COLORS, scale })
+    : kidvo.sprite(rows, { colors: PIXELS, led: rows === HUNCH ? 'R' : null, scale });
+
+  /* ---------------- state ---------------- */
+  let band = null, B = null, level = 1, n, cells, dist, me, from = null, goalCell, steps = 0, par, trail;
+  let done = false, scansLeft = 0, scansUsed = 0, shown = null, shownAt = 0, lastHint = null, checked = false;
+  let seenWrong = false, owedWrong = false, overlayView = null, scannedEver = false;
+  let predicting = false, predictedRight = false, levelScans = 0; // guess first: the child picks where the heat will come from
+  let slide = null; // the probe glides from one cell to the next: { from, at }
+  const SLIDE_MS = 140;
+  const REVEAL_MS = 1000; // the glow spreads from the hot plate over the first second of a scan
+  const newRun = () => ({ asked: 0, wrongGiven: 0, caught: 0, scans: 0, brain: 0, detective: 0, physicist: 0 });
+  const newProgress = () => ({ brain: 0, detective: 0, physicist: 0, bonus: 0, bests: {}, finished: {}, run: newRun() });
+  let progress = newProgress();
+
+  const cellOf = p => p.y * n + p.x;
+  const open = (p, d) => !!(cells[cellOf(p)] & DIRS[d][2]);
+  const step = (p, d) => ({ x: p.x + DIRS[d][0], y: p.y + DIRS[d][1] });
+  const exits = p => Object.keys(DIRS).filter(d => open(p, d));
+  const closer = (p, d) => open(p, d) && dist[cellOf(step(p, d))] === dist[cellOf(p)] - 1;
+  const bestDir = p => Object.keys(DIRS).find(d => closer(p, d));
+  const backOf = (p, f) => f && Object.keys(DIRS).find(d => open(p, d) && cellOf(step(p, d)) === cellOf(f));
+
+  /* ---------------- game ---------------- */
+  function start(l) {
+    level = l;
+    if (l === 1) { progress.run = newRun(); seenWrong = false; progress.bonus = 0; }
+    n = B.size(l);
+    goalCell = n - 1;
+    // Investigators: HUNCH-7 must be able to give a believable wrong answer at the start
+    for (let i = 0; i < 20; i++) {
+      cells = carve(n);
+      dist = distances(cells, n, goalCell);
+      me = { x: 0, y: n - 1 };
+      if (B.wrongKind !== 'deadend' || wayHint(me, null, true).wrong) break;
+    }
+    par = dist[cellOf(me)];
+    from = null; steps = 0; trail = new Set([cellOf(me)]); done = false; owedWrong = false;
+    // A Physicist badge on the last level brings one extra scan to this one
+    scansLeft = levelScans = B.scans(level) + (progress.bonus ? 1 : 0); progress.bonus = 0; scansUsed = 0; shown = null; lastHint = null; checked = false; predicting = false; predictedRight = false;
+    $('scan-info').textContent = '';
+    closeOverlay();
+    hunch.reset({ sparks: B.sparks });
+    hunch.setEnabled(true);
+    setDrawer(false);
+    renderHeader(); renderScan();
+    fit();
+    cv.focus();
+  }
+
+  function fit() {
+    if (!n) return;
+    const box = $('board').getBoundingClientRect();
+    const size = Math.max(120, Math.floor(Math.min(box.width, box.height) - 8));
+    const S = 2 * n + 1, sq = Math.max(4, Math.floor(size / S));
+    cv.width = cv.height = sq * S;
+    draw();
+  }
+
+  // The maze is drawn as the squares the scan uses: walls, cells and the gaps between cells
+  function draw() {
+    const S = 2 * n + 1, sq = cv.width / S;
+    const age = shown ? performance.now() - shownAt : Infinity;
+    const alpha = shown ? Math.max(0, Math.min(1, (B.scanMs - age) / FADE_MS)) : 0;
+    // The glow spreads from the hot plate: hotter squares light up first. Without motion, all at once
+    const p = shown && !reduceMotion.matches ? Math.min(1, age / REVEAL_MS) : 1;
+    for (let r = 0; r < S; r++) for (let c = 0; c < S; c++) {
+      const isOpen = r % 2 && c % 2 ? true : r % 2 || c % 2 ? gapOpen(r, c) : false;
+      let color = isOpen ? (r % 2 && c % 2 && trail.has(((r - 1) / 2) * n + (c - 1) / 2) ? '#ffe0b8' : '#ffffff') : '#191833';
+      if (isOpen && alpha > 0) {
+        const lit = Math.max(0, Math.min(1, (shown.temp[r * S + c] / 100 - (1 - p)) * 6 + (p === 1 ? 1 : 0)));
+        color = mix(color, mix(heatColor(0), heatColor(shown.flow[r * S + c]), lit), alpha);
+      }
+      ctx.fillStyle = color;
+      ctx.fillRect(c * sq, r * sq, sq, sq);
+    }
+    // While the scan shows, HUNCH-7's last hint is marked, so the child can hold the guess against the heat
+    if (alpha > 0 && lastHint) {
+      const r = 2 * lastHint.at.y + 1 + DIRS[lastHint.dir][1], c = 2 * lastHint.at.x + 1 + DIRS[lastHint.dir][0];
+      ctx.strokeStyle = `rgba(255,255,255,${alpha})`; ctx.lineWidth = Math.max(2, sq / 6);
+      ctx.setLineDash([sq / 4, sq / 6]); ctx.strokeRect(c * sq + 1, r * sq + 1, sq - 2, sq - 2); ctx.setLineDash([]);
+    }
+    // While the child predicts, the open ways around the probe are marked
+    if (predicting) {
+      ctx.strokeStyle = '#ff6b5b'; ctx.lineWidth = Math.max(2, sq / 6); ctx.setLineDash([sq / 4, sq / 6]);
+      ctx.lineDashOffset = still() ? 0 : -performance.now() / 40;
+      for (const d of exits(me)) ctx.strokeRect((2 * me.x + 1 + DIRS[d][0]) * sq + 1, (2 * me.y + 1 + DIRS[d][1]) * sq + 1, sq - 2, sq - 2);
+      ctx.setLineDash([]);
+    }
+    ctx.lineDashOffset = 0;
+    // The characters move a little: the plate's heat shimmers, the probe glides between cells, bobs while it
+    // waits and hops when it reaches the plate. With "reduce motion" they stand still
+    const now = performance.now();
+    paint(still() || Math.floor(now / 350) % 2 ? SOURCE : SOURCE2, 2 * (goalCell % n) + 1, 1, sq);
+    let px = me.x, py = me.y, lift = 0;
+    if (slide && !still()) {
+      const k = (now - slide.at) / SLIDE_MS;
+      if (k < 1) { px = slide.from.x + (me.x - slide.from.x) * k; py = slide.from.y + (me.y - slide.from.y) * k; }
+      else slide = null;
+    }
+    if (!slide && !still()) lift = done ? Math.abs(Math.sin(now / 110)) * 0.18 : (Math.floor(now / 420) % 2) * 0.06;
+    paint(PROBE, 2 * px + 1, 2 * py + 1 - lift, sq);
+    if (shown && alpha <= 0) { shown = null; renderScan(); }
+  }
+  const still = () => reduceMotion.matches;
+  let lastIdle = 0;
+  function loop(t) {
+    if (n && (shown || slide || predicting || (done && !still()) || t - lastIdle > 140)) { lastIdle = t; draw(); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  function gapOpen(r, c) {
+    if (r % 2) { const x = c / 2 - 1, y = (r - 1) / 2; return x >= 0 && x < n - 1 && !!(cells[y * n + x] & 2); }
+    const x = (c - 1) / 2, y = r / 2 - 1; return y >= 0 && y < n - 1 && !!(cells[y * n + x] & 4);
+  }
+  // Heat flow as a thermal-camera colour: no flow dark blue, some flow red, strong flow yellow
+  function heatColor(f) {
+    const stops = [[0, '#2e3250'], [0.08, '#4a3a6b'], [0.35, '#ff6b5b'], [1, '#ffd23f']];
+    for (let i = 1; i < stops.length; i++) if (f <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i];
+      return mix(ca, cb, (f - a) / (b - a));
+    }
+    return stops[stops.length - 1][1];
+  }
+  function mix(a, b, k) {
+    const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const [x, y] = [p(a), p(b)];
+    return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  function paint(rows, c, r, sq) {
+    const room = sq * 0.92, s = room / Math.max(rows.length, rows[0].length);
+    const ox = c * sq + (sq - rows[0].length * s) / 2, oy = r * sq + (sq - rows.length * s) / 2;
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (!PIXELS[row[i]]) continue;
+        const x0 = Math.round(ox + i * s), y0 = Math.round(oy + j * s);
+        ctx.fillStyle = PIXELS[row[i]];
+        ctx.fillRect(x0, y0, Math.max(1, Math.round(ox + (i + 1) * s) - x0), Math.max(1, Math.round(oy + (j + 1) * s) - y0));
+      }
+    });
+  }
+
+  function move(d) {
+    if (predicting) { choose(d); return; }
+    if (done || !band || hunch.isBusy() || !$('overlay').hidden) return;
+    if (!open(me, d)) { cv.classList.remove('bump'); void cv.offsetWidth; cv.classList.add('bump'); say(t('wall')); return; }
+    from = me; me = step(me, d); steps++;
+    slide = { from, at: performance.now() };
+    trail.add(cellOf(me));
+    renderHeader();
+    if (!shown) draw();
+    if (cellOf(me) === goalCell) { say(t('reached', { n: steps })); finish(); }
+    else say(`${t('moved_' + d)} ${t('stepsCount', { n: steps })}.`);
+  }
+  function say(text) { const box = $('said'); box.textContent = box.textContent === text ? text + ' ' : text; }
+
+  /* ---------------- the heat scan ---------------- */
+  // The scan button: first the child predicts from which way the heat will reach the probe (thinking comes first),
+  // then MESH scans. With only one way open there is nothing to predict, and MESH scans at once
+  function heatScan() {
+    if (predicting) { predicting = false; $('verdict').textContent = ''; renderScan(); draw(); return; } // cancel
+    if (done || !band || scansLeft <= 0 || shown || !$('overlay').hidden) return;
+    if (exits(me).length < 2) { runScan(null); return; }
+    predicting = true;
+    $('verdict').textContent = tb('predict');
+    $('scan-info').textContent = '';
+    say(tb('predict'));
+    renderScan(); draw(); cv.focus();
+  }
+  function choose(d) {
+    if (!open(me, d)) { say(t('predictWall')); $('verdict').textContent = t('predictWall'); return; }
+    predicting = false;
+    runScan(d);
+  }
+  function runScan(guess) {
+    let result;
+    try { result = scan(FEAScript, cells, n, cellOf(me), goalCell); }
+    catch (err) { console.warn('[heat-scan-maze] scan failed', err); return; }
+    scansLeft--; scansUsed++; progress.run.scans++;
+    // A scan after a hint, from where the hint was given, checks that hint
+    if (lastHint && cellOf(lastHint.at) === cellOf(me)) checked = true;
+    shown = result; shownAt = performance.now();
+    if (!scannedEver) { scannedEver = true; kidvo.store.set('scanned', true).catch(() => {}); }
+    $('scan-info').textContent = tb('scanInfo', { nodes: result.nodes, ms: Math.max(1, Math.round(result.ms)) });
+    // Heat reaches the probe through the warmest open neighbour: in a maze with one route, the way to the plate
+    const inDir = bestDir(me), dir = t('dir_' + inDir);
+    let verdict = '';
+    if (guess) {
+      const right = guess === inDir;
+      if (right) predictedRight = true;
+      verdict = t(right ? 'predictRight' : 'predictWrong', { dir });
+    }
+    $('verdict').textContent = verdict;
+    say((verdict ? verdict + ' ' : '') + t('scanSaid'));
+    renderScan();
+    draw();
+    cv.focus();
+  }
+  function renderScan() {
+    $('scan').replaceChildren(pixels(MESH), el('span', predicting ? t('predictCancel') : t('scanButton', { n: scansLeft })));
+    $('why').textContent = t('why');
+    $('why').hidden = !scannedEver || !band;
+    $('scan').classList.toggle('working', predicting);
+    $('scan').disabled = !predicting && (done || !band || scansLeft <= 0 || !!shown);
+  }
+
+  /* ---------------- HUNCH-7, the practice AI ---------------- */
+  const tb = (key, vars) => t(`${key}_${band}`, vars);
+  // HUNCH-7's answer to "which way?". A wanted wrong answer comes back with wrong: false when nothing believable fits
+  function wayHint(p, back, wrong) {
+    const right = bestDir(p);
+    if (!wrong) return { dir: right, wrong: false };
+    if (B.wrongKind === 'wall') {
+      const walls = Object.keys(DIRS).filter(d => !open(p, d));
+      if (walls.length) return { dir: walls[Math.floor(Math.random() * walls.length)], wrong: true };
+    }
+    const away = exits(p).filter(d => d !== back && !closer(p, d));
+    if (away.length) return { dir: away[Math.floor(Math.random() * away.length)], wrong: true };
+    return { dir: right, wrong: false };
+  }
+  function wayAnswer() {
+    const wanted = (!seenWrong && level === 1) || owedWrong || Math.random() < B.wrongChance(level);
+    const { dir, wrong } = wayHint(me, backOf(me, from), wanted);
+    owedWrong = wanted && !wrong;
+    if (wrong) seenWrong = true;
+    lastHint = { at: { ...me }, dir };
+    const followUps = [
+      { id: 'sure', label: () => t('q_sure'), answer: () => ({ text: () => tb('a_sure'), flaggable: false, followUps: [checkQuestion()] }) },
+      checkQuestion()
+    ];
+    return { text: () => tb('way', { dir: t('dir_' + dir) }), wrong, followUps };
+  }
+  const checkQuestion = () => ({ id: 'check', label: () => t('q_check'), answer: () => ({ text: () => tb('a_check'), flaggable: false }) });
+  let tip = 0;
+  function questions() {
+    if (done || !band) return [];
+    const q = [{ id: 'way', label: () => tb('q_way'), cost: 1, answer: wayAnswer }];
+    if (band === 'investigators') q.push({ id: 'tip', label: () => t('q_tip'), cost: 1, answer: () => { const k = tip++ % 3 + 1; return { text: () => t('tip' + k), flaggable: false }; } });
+    q.push({ id: 'how', label: () => tb('q_how'), cost: 1, answer: () => ({ text: () => tb('a_how'), flaggable: false }) });
+    return q;
+  }
+  const aiText = () => ({
+    tag: t('ai_tag'), ask: t('ai_ask'), notRight: t('ai_notRight'), caught: t('ai_caught'), fine: t('ai_fine'),
+    other: t('ai_other'), sparksLeft: v => t('ai_sparksLeft', v), costs: v => t('ai_costs', v), notEnough: t('ai_notEnough')
+  });
+  const hunch = kidvoAI.create($('hunch'), { name: 'HUNCH-7', face: pixels(HUNCH), sparks: 3, questions, text: aiText(), onAnswer: () => renderToggle() });
+
+  function renderToggle() {
+    const isOpen = document.body.classList.contains('hunch-open');
+    const left = hunch.stats().sparksLeft;
+    $('ask-toggle').textContent = isOpen ? '▼ ' + t('closeHunch') : '▲ ' + t('openHunch', { n: left ?? (B ? B.sparks : 3) });
+    $('ask-toggle').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+  function setDrawer(isOpen) { document.body.classList.toggle('hunch-open', isOpen); renderToggle(); if (!isOpen) cv.focus(); }
+  $('ask-toggle').addEventListener('click', () => setDrawer(!document.body.classList.contains('hunch-open')));
+
+  /* ---------------- end of a level ---------------- */
+  function finish() {
+    done = true;
+    hunch.setEnabled(false);
+    renderScan();
+    const s = hunch.stats(), run = progress.run, earned = [];
+    if (s.asked === 0) { earned.push('badge_brain'); progress.brain++; run.brain++; }
+    if (s.caught > 0) { earned.push('badge_detective'); progress.detective++; run.detective++; }
+    if (predictedRight) { earned.push('badge_physicist'); progress.physicist++; run.physicist++; }
+    run.asked += s.asked; run.wrongGiven += s.wrongGiven; run.caught += s.caught;
+    const last = level >= LEVELS, reached = Math.min(LEVELS, level + 1);
+    const bonus = predictedRight && !last;
+    progress.bonus = bonus ? 1 : 0;
+    progress.bests[band] = Math.max(progress.bests[band] || 1, reached);
+    if (last) progress.finished[band] = true;
+    save({ level: last ? 1 : level + 1 });
+    renderFooter();
+    kidvo.emit('solved', { level, steps, par, asked: s.asked, caught: s.caught, scans: scansUsed, band });
+    kidvo.emit('done', {});
+    if (s.caught > 0) kidvo.emit('judged', { right: true });
+    if (last) { kidvo.emit('finished', { band, levels: LEVELS, ...run }); showOverlay(finaleView); return; }
+
+    let answered = null;
+    const view = () => {
+      const card = el('div', null, 'card');
+      card.append(el('h2', tb('done')), stat(t('stat_steps'), steps), stat(t('stat_par'), par),
+        stat(t('stat_sparks'), t('stat_of', { n: s.spent, total: B.sparks })), stat(t('stat_scans'), t('stat_of', { n: scansUsed, total: levelScans })));
+      if (earned.length) { const e = el('div', null, 'earned'); for (const b of earned) e.append(el('span', t(b))); card.append(e); }
+      if (bonus) card.append(el('p', t('bonusScan'), 'feedback'));
+      const next = el('button', t('next'), 'btn');
+      next.type = 'button';
+      next.addEventListener('click', () => start(level + 1));
+      if (s.asked === 0) { card.append(el('p', tb('noask')), next); return card; }
+      card.append(el('p', t('reflect'), 'feedback'));
+      if (answered === null) {
+        const row = el('div', null, 'row');
+        for (const [label, saidRight] of [[t('yes'), true], [t('no'), false]]) {
+          const b = el('button', label, 'btn alt');
+          b.type = 'button';
+          b.addEventListener('click', () => { answered = saidRight; showOverlay(view); $('overlay').querySelector('.btn')?.focus(); });
+          row.append(b);
+        }
+        card.append(row);
+      } else {
+        let text;
+        if (s.wrongGiven > 0) text = answered ? t('fb_wrong_said_right', { n: s.wrongGiven }) : t('fb_wrong_said_wrong', { n: s.wrongGiven }) + ' ' + caughtText(s);
+        else text = t(answered ? 'fb_right_said_right' : 'fb_right_said_wrong');
+        const fb = el('p', text);
+        fb.dataset.say = '';
+        card.append(fb);
+        if (checked) { const c = el('p', t('fb_checked'), 'note'); c.dataset.say = ''; card.append(c); }
+        if (predictedRight) { const c = el('p', t('fb_predicted'), 'note'); c.dataset.say = ''; card.append(c); }
+        card.append(next);
+      }
+      return card;
+    };
+    showOverlay(view);
+  }
+  function caughtText(s) {
+    if (!s.caught) return t('fb_notice');
+    if (s.wrongGiven === 1) return t('fb_caught');
+    return s.caught === s.wrongGiven ? t('fb_caught_all') : t('fb_caught_some', { n: s.caught });
+  }
+  function finaleView() {
+    const run = progress.run, card = el('div', null, 'card');
+    card.dataset.finale = '';
+    card.append(el('h2', tb('finale')), stat(t('fin_asked'), run.asked),
+      stat(t('fin_caught'), t('stat_of', { n: run.caught, total: run.wrongGiven })), stat(t('fin_scans'), run.scans));
+    const badges = [['badge_brain', run.brain], ['badge_detective', run.detective], ['badge_physicist', run.physicist]].filter(([, k]) => k > 0);
+    if (badges.length) { const e = el('div', null, 'earned'); for (const [b, k] of badges) e.append(el('span', `${t(b)} ${k}`)); card.append(el('p', t('fin_badges'), 'note'), e); }
+    card.append(el('p', t('motto'), 'motto'), el('p', tb('fin_note')));
+    const row = el('div', null, 'row');
+    const again = el('button', t('again'), 'btn');
+    again.type = 'button'; again.dataset.act = 'again';
+    again.addEventListener('click', () => start(1));
+    const who = el('button', t('changeWho'), 'btn alt');
+    who.type = 'button';
+    who.addEventListener('click', pickBand);
+    row.append(again, who);
+    card.append(row);
+    return card;
+  }
+
+  /* ---------------- small helpers ---------------- */
+  function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function stat(label, value) { const d = el('div', null, 'stat'); d.append(el('span', label), el('span', String(value))); return d; }
+  function showOverlay(view) {
+    overlayView = view;
+    $('overlay').replaceChildren(view());
+    $('overlay').hidden = false;
+    const c = $('overlay').querySelector('.card');
+    if (c) { c.tabIndex = -1; c.focus({ preventScroll: true }); }
+    kidvo.speak(c, { fresh: true });
+  }
+  function closeOverlay() { overlayView = null; $('overlay').hidden = true; $('overlay').replaceChildren(); }
+  function save(extra = {}) {
+    kidvo.store.set('progress', progress).catch(() => {});
+    for (const [k, v] of Object.entries(extra)) kidvo.store.set(k, v).catch(() => {});
+  }
+  function renderHeader() {
+    $('level').textContent = t('level', { n: level, total: LEVELS });
+    $('goal').textContent = t('goal');
+    $('steps').textContent = t('stepsCount', { n: steps });
+  }
+  function renderFooter() {
+    $('totals').textContent = band ? t('totals', { brain: progress.brain, detective: progress.detective, physicist: progress.physicist }) : '';
+    $('change-band').textContent = band ? t('playingAs', { band: t('band_' + band), ages: BANDS[band].ages }) : '';
+    $('change-band').hidden = !band;
+    $('reset').textContent = t(resetArmed ? 'resetConfirm' : 'reset');
+  }
+
+  /* ---------------- who is playing ---------------- */
+  function pickBand() {
+    showOverlay(() => {
+      const card = el('div', null, 'card');
+      card.append(el('h2', t('who')), el('p', t('whoNote'), 'note'));
+      for (const key of Object.keys(BANDS)) {
+        const btn = el('button', null, 'btn alt band');
+        btn.type = 'button';
+        btn.dataset.band = key;
+        btn.append(el('span', t('band_' + key)), el('small', t('ages', { ages: BANDS[key].ages })));
+        btn.addEventListener('click', () => { setBand(key, true); kidvo.setBand(key); });
+        card.append(btn);
+      }
+      return card;
+    });
+  }
+  function setBand(key, fresh) {
+    band = key; B = BANDS[key];
+    kidvo.store.set('band', key).catch(() => {});
+    if (fresh) { level = 1; save({ level: 1 }); }
+    start(level);
+    hunch.say(() => tb('greet'));
+    renderFooter();
+    if (!howtoSeen) showOverlay(howtoView);
+  }
+
+  /* ---------------- how does MESH know? ---------------- */
+  // Why heat finds the way: the plate is hot, the probe cold, heat flows from hot to cold, walls stop it, and a
+  // dead end leads nowhere, so no heat flows in it. Investigators also get the mesh and the heat equation
+  const HOTCOLD = ['RRR....BBB', 'RRR.K..BBB', 'RRRKKK.BBB', 'RRR.K..BBB', 'RRR....BBB'];
+  const WALL = ['KKKKKKKKKK', 'KOOOOKOOOK', 'KKKKKKKKKK', 'KOOKOOOOKK', 'KKKKKKKKKK', 'KOOOOKOOOK', 'KKKKKKKKKK'];
+  const DEADEND = ['KKKKKKKKKK', 'KYYYYGGGGK', 'KYKKKKKKKK', 'KYK.......', 'KYK.......'];
+  function whyView() {
+    const card = el('div', null, 'card whycard'), list = el('ol', null, 'howto');
+    for (const [art, key] of [[SOURCE, 'why1'], [HOTCOLD, 'why2'], [WALL, 'why3'], [DEADEND, 'why4'], [MESH, 'why5']]) {
+      const p = el('span', null, 'pic'); p.setAttribute('aria-hidden', 'true'); p.append(pixels(art));
+      const li = el('li'); li.append(p, el('span', tb(key))); list.append(li);
+    }
+    card.append(el('h2', t('whyTitle')), list);
+    if (band === 'investigators') { const more = el('div', null, 'more'); more.append(el('p', t('whyMesh')), el('p', t('whyLaw'))); card.append(more); }
+    const back = el('button', t('closeHunch'), 'btn');
+    back.type = 'button';
+    back.addEventListener('click', () => { closeOverlay(); cv.focus(); });
+    card.append(back);
+    return card;
+  }
+  $('why').addEventListener('click', () => { if (band && $('overlay').hidden) showOverlay(whyView); });
+
+  /* ---------------- how to play, once ---------------- */
+  let howtoSeen = false;
+  function howtoView() {
+    const card = el('div', null, 'card'), list = el('ol', null, 'howto');
+    for (const [art, text] of [[PROBE, tb('howto1')], [HUNCH, tb('howto2')], [MESH, tb('howto3')]]) {
+      const p = el('span', null, 'pic'); p.setAttribute('aria-hidden', 'true'); p.append(pixels(art));
+      const li = el('li'); li.append(p, el('span', text)); list.append(li);
+    }
+    const go = el('button', t('howtoGo'), 'btn');
+    go.type = 'button';
+    go.addEventListener('click', () => { howtoSeen = true; kidvo.store.set('howto', true).catch(() => {}); closeOverlay(); cv.focus(); });
+    card.append(el('h2', t('howto')), list, el('p', t('motto'), 'motto'), go);
+    return card;
+  }
+
+  /* ---------------- language ---------------- */
+  function applyLanguage() {
+    cv.setAttribute('aria-label', t('canvas'));
+    $('pad').setAttribute('aria-label', t('padLabel'));
+    document.querySelectorAll('#pad button').forEach(b => b.setAttribute('aria-label', t(b.dataset.d)));
+    hunch.setText(aiText());
+    renderToggle(); renderHeader(); renderFooter(); renderScan();
+    if (overlayView && !$('overlay').hidden) $('overlay').replaceChildren(overlayView());
+  }
+
+  /* ---------------- input ---------------- */
+  const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+  addEventListener('keydown', e => {
+    if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); heatScan(); return; }
+    if (e.key === 'Escape' && predicting) { heatScan(); return; }
+    const d = KEYS[e.key];
+    if (d && !e.target.closest('button')) { e.preventDefault(); move(d); }
+  });
+  document.querySelectorAll('#pad button').forEach(b => b.addEventListener('click', () => { move(b.dataset.d); cv.focus(); }));
+  $('scan').addEventListener('click', heatScan);
+  let touch = null;
+  cv.addEventListener('pointerdown', e => { touch = { x: e.clientX, y: e.clientY }; cv.focus(); });
+  cv.addEventListener('pointerup', e => {
+    if (!touch) return;
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    touch = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  $('change-band').addEventListener('click', pickBand);
+  let resetArmed = false, resetTimer = null;
+  $('reset').addEventListener('click', () => {
+    if (!resetArmed) { resetArmed = true; renderFooter(); resetTimer = setTimeout(() => { resetArmed = false; renderFooter(); }, 3000); return; }
+    clearTimeout(resetTimer); resetArmed = false;
+    progress = newProgress();
+    band = null; B = null; level = 1; seenWrong = false; howtoSeen = false;
+    save({ level: 1, band: null });
+    kidvo.store.remove('howto').catch(() => {});
+    kidvo.store.remove('scanned').catch(() => {}); scannedEver = false;
+    hunch.reset({ sparks: 3 });
+    renderFooter(); renderScan();
+    pickBand();
+  });
+  new ResizeObserver(() => fit()).observe($('board'));
+
+  // Test hook for automated browser tests only (navigator.webdriver is true there)
+  if (navigator.webdriver) window.__heatScanMaze = {
+    route: () => { const out = []; let cur = me; while (dist[cellOf(cur)] > 0) { const d = bestDir(cur); out.push(d); cur = step(cur, d); } return out; },
+    move, scan: d => { heatScan(); if (predicting) choose(d || bestDir(me)); }, level: () => level, lastScan: () => shown && { nodes: shown.nodes, ms: shown.ms }
+  };
+
+  kidvo.onLang(applyLanguage);
+  if (!kidvo.band) pickBand();
+  let loaded = false;
+  kidvo.onBand(b => { if (loaded && BANDS[b] && b !== band) setBand(b, true); });
+  kidvo.ready(async () => {
+    try {
+      progress = Object.assign(progress, (await kidvo.store.get('progress')) || {});
+      for (const k of ['bests', 'finished', 'run']) if (!progress[k] || typeof progress[k] !== 'object') progress[k] = k === 'run' ? newRun() : {};
+      const saved = await kidvo.store.get('band'), savedLevel = await kidvo.store.get('level');
+      howtoSeen = !!(await kidvo.store.get('howto'));
+      scannedEver = !!(await kidvo.store.get('scanned'));
+      const b = BANDS[kidvo.band] ? kidvo.band : BANDS[saved] ? saved : null;
+      if (b) {
+        level = Math.min(Number(savedLevel) || 1, LEVELS);
+        setBand(b, !!saved && saved !== b);
+        if (!kidvo.band) kidvo.setBand(b);
+      }
+      renderFooter();
+    } catch { if (!band) pickBand(); }
+    loaded = true;
+  });
+})();
+</script>
+</body>
+</html>
