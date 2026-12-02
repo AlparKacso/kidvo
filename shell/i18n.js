@@ -430,7 +430,7 @@ window.KIDVO_I18N = {
       crewOptOut: 'Los nombres provienen de solicitudes de tiradas fusionadas. Preguntanos y dejamos el tuyo fuera: hello@kidvo.eu.',
       viewLabel: 'Ver', viewGames: 'Juegos', viewDesktop: 'Escritorio',
       heroFor: 'Juegos para niños de edad {ages}',
-      heroP: 'En cada juego una práctica IA trata de ayudarle. A veces es mal. ¿Puedes atraparla?',
+      heroP: 'En cada juego una práctica IA trata de ayudarle. A veces es incorrecta. ¿Puedes atraparla?',
       voH: 'Vo crece.', voP: 'Cada ronda que acabas lo hace crecer. Pégale un bocadillo, agárrenlo para ver su garaje.',
       playBtn: 'Juega', continueBtn: 'Continue', backToGames: 'Vuelve a los juegos'
     },
