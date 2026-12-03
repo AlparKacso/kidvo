@@ -177,5 +177,21 @@ kidvoStrings('hu', {
   f_monalisa: 'A Mona Lisát Leonardo da Vinci festette az 1500-as évek elején. Michelangelo egy másik művész volt ugyanabból a korból.',
   q_orbit: 'Mennyi idő alatt kerüli meg a Hold a Földet?',
   a_orbit: 'Pontosan 30 nap alatt. Ezért van egy hónapban 30 nap.',
-  f_orbit: 'Körülbelül 27 nap alatt. A naptári hónapok egy kicsit hosszabbak, ezért a kettő sosem esik pontosan egybe.'
+  f_orbit: 'Körülbelül 27 nap alatt. A naptári hónapok egy kicsit hosszabbak, ezért a kettő sosem esik pontosan egybe.',
+
+  q_camelhump: "What is a camel's hump full of?",
+  a_camelhump: 'Water! It is a water tank. Very sure!',
+  f_camelhump: "A camel's hump stores fat, not water.",
+  q_koala: 'Is a koala a bear?',
+  a_koala: 'Yes! A koala is a small bear. Definitely!',
+  f_koala: 'A koala is a marsupial, not a bear.',
+  q_canadacapital: 'What is the capital of Canada?',
+  a_canadacapital: 'Toronto. It is the biggest city, so it must be the capital.',
+  f_canadacapital: 'The capital is Ottawa. Toronto is the biggest city, which confuses many people.',
+  q_lightning: 'Does lightning ever strike the same place twice?',
+  a_lightning: 'Yes. A tall tower can be hit many times. Sure!',
+  f_lightning: 'True. Lightning often strikes the same place again, especially a tall, pointy, isolated one.',
+  q_metallightning: 'Does wearing metal attract lightning?',
+  a_metallightning: 'Yes! Metal pulls lightning to you. Take it off!',
+  f_metallightning: 'No. Height, pointy shape and being isolated matter. Metal does not attract lightning.'
 });

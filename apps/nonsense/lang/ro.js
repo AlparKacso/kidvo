@@ -182,5 +182,21 @@ kidvoStrings('ro', {
   f_monalisa: 'Leonardo da Vinci a pictat-o pe Mona Lisa la începutul anilor 1500. Michelangelo a fost un alt artist din aceeași perioadă.',
   q_orbit: 'Cât îi ia Lunii să facă înconjurul Pământului?',
   a_orbit: 'Exact 30 de zile. De aceea o lună are 30 de zile.',
-  f_orbit: 'Aproximativ 27 de zile. Lunile din calendar sunt puțin mai lungi, așa că cele două nu se potrivesc niciodată exact.'
+  f_orbit: 'Aproximativ 27 de zile. Lunile din calendar sunt puțin mai lungi, așa că cele două nu se potrivesc niciodată exact.',
+
+  q_camelhump: "What is a camel's hump full of?",
+  a_camelhump: 'Water! It is a water tank. Very sure!',
+  f_camelhump: "A camel's hump stores fat, not water.",
+  q_koala: 'Is a koala a bear?',
+  a_koala: 'Yes! A koala is a small bear. Definitely!',
+  f_koala: 'A koala is a marsupial, not a bear.',
+  q_canadacapital: 'What is the capital of Canada?',
+  a_canadacapital: 'Toronto. It is the biggest city, so it must be the capital.',
+  f_canadacapital: 'The capital is Ottawa. Toronto is the biggest city, which confuses many people.',
+  q_lightning: 'Does lightning ever strike the same place twice?',
+  a_lightning: 'Yes. A tall tower can be hit many times. Sure!',
+  f_lightning: 'True. Lightning often strikes the same place again, especially a tall, pointy, isolated one.',
+  q_metallightning: 'Does wearing metal attract lightning?',
+  a_metallightning: 'Yes! Metal pulls lightning to you. Take it off!',
+  f_metallightning: 'No. Height, pointy shape and being isolated matter. Metal does not attract lightning.'
 });
