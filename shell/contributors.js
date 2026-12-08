@@ -16,5 +16,6 @@ window.KIDVO_CONTRIBUTORS = [
   { name: 'Alpár', face: 'vo', help: ['game', 'lang'] },
   { name: 'Alvaro', help: ['access'] },
   { name: 'Makar Dudnik', help: ['lang'] },
-  { name: 'Matyas Szabo', help: ['game'] }
+  { name: 'Matyas Szabo', help: ['game'] },
+  { name: 'Attila', help: ['game'] }
 ];
