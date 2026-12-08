@@ -547,15 +547,29 @@ async function run(name) {
     await page.locator(`.win iframe[src="teachers/${lang}.html"]`).waitFor({ state: 'visible', timeout: 3000 });
   });
 
-  await step('the team window shows every contributor with a pixel buddy', async () => {
+  await step('the team window shows every contributor and every game maker with a pixel buddy', async () => {
     if (await page.evaluate(() => window.kidvoShell.view()) === 'play') await page.click('#play [data-shell="crew"]');
     else { await page.click('#start-btn'); await page.click('#start-menu [data-shell="crew"]'); }
-    const want = await page.evaluate(() => window.KIDVO_CONTRIBUTORS.length);
+    // The listed people, plus every app author who is not listed (game makers join by themselves), minus hidden ones.
+    const wantNames = await page.evaluate(() => {
+      const listed = window.KIDVO_CONTRIBUTORS || [];
+      const names = listed.map(p => p.name);
+      for (const app of window.KIDVO_REGISTRY || []) {
+        const n = app.author && app.author.name;
+        if (n && !names.includes(n)) names.push(n);
+      }
+      const hidden = new Set(listed.filter(p => p.hidden).map(p => p.name));
+      return names.filter(n => !hidden.has(n));
+    });
+    const want = wantNames.length;
     const rows = page.locator('.win .crew-row');
     await rows.first().waitFor({ timeout: 3000 });
     const got = await rows.count();
     const faces = await page.locator('.win .crew-row .buddy :is(svg, img)').count();
     if (got !== want || !want) throw new Error(`the team window shows ${got} of ${want} contributors`);
+    const shown = await page.locator('.win .crew-row .crew-name').allInnerTexts();
+    const missing = wantNames.filter(n => !shown.includes(n));
+    if (missing.length) throw new Error(`the team window leaves out ${missing.join(', ')}`);
     if (faces !== got) throw new Error(`the team window drew ${faces} faces for ${got} people`);
     // kidvo.eu/#team, the link used in posts, opens the same window.
     const tp = await desk.newPage();
