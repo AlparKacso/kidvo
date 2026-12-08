@@ -677,8 +677,24 @@
 
   // Everyone who helped build kidvo (shell/contributors.js): one row each, a small pixel buddy, the name and one
   // line on how they help. For children too: names are plain text with no links, and there are no counts or ranks.
+  // Every game's author is on the list without anyone having to add them: an app's manifest author joins as a
+  // game maker, after the people in contributors.js, in the order their games were added (the registry's order).
+  // hidden: true in contributors.js leaves a person out.
+  function crewPeople() {
+    const listed = (window.KIDVO_CONTRIBUTORS || []).map(p => ({ ...p, help: [...(p.help || [])] }));
+    const byName = new Map(listed.map(p => [p.name, p]));
+    for (const app of REGISTRY) {
+      const name = app.author && app.author.name;
+      if (!name) continue;
+      const p = byName.get(name);
+      if (!p) { const added = { name, help: ['game'] }; listed.push(added); byName.set(name, added); }
+      else if (!p.help.includes('game')) p.help.unshift('game');
+    }
+    return listed.filter(p => !p.hidden);
+  }
+
   function openCrew() {
-    const people = window.KIDVO_CONTRIBUTORS || [];
+    const people = crewPeople();
     const face = p => (p.face === 'vo'
       ? '<span class="buddy"><img src="shell/vo.svg" alt="" width="26" height="26"></span>'
       : buddySvg(p.name));
