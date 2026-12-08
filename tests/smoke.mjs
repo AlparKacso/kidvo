@@ -53,6 +53,9 @@ async function run(name) {
   page.on('console', msg => {
     if (msg.type() === 'error' && !/favicon/i.test(msg.text())) problems.push(`${name} console error: ${msg.text()}`);
   });
+  // A crashed page fails every later step on it; name the cause once instead of leaving only those failures.
+  let crashed = false;
+  page.on('crash', () => { crashed = true; problems.push(`${name}: the desktop page crashed (the browser ran out of memory?)`); });
 
   const step = async (label, fn) => {
     try { await fn(); console.log(`ok   [${name}] ${label}`); }
@@ -175,6 +178,10 @@ async function run(name) {
     if (n !== windowApps.length) throw new Error(`expected ${windowApps.length} icons, found ${n}`);
   });
 
+  // Every game opens here, but only the ones the steps below play with stay open. With every game open in one
+  // page, WebKit on the CI runner crashed the page ("Target crashed", Dec 8 2026, after Heat Scan Maze joined
+  // with its always-running canvas), and each new game would make that page heavier.
+  const KEEP_OPEN = new Set(['nonsense', 'maze', 'secret-keeper', 'sorter']);
   for (const app of windowApps) {
     await step(`opens ${app.id}`, async () => {
       await page.evaluate(id => window.kidvoShell.openApp(id), app.id);
@@ -187,6 +194,10 @@ async function run(name) {
       const text = await frame.locator('body').innerText();
       const hasCanvas = await frame.locator('canvas').count();
       if (!text.trim() && !hasCanvas) throw new Error('app rendered nothing');
+      if (KEEP_OPEN.has(app.id)) return;
+      await page.evaluate(id => window.kidvoShell.closeWindow(window.kidvoShell.windows().find(w => w.appId === id).id), app.id);
+      await page.locator(`iframe[src^="apps/${app.id}/"]`).waitFor({ state: 'detached', timeout: 3000 })
+        .catch(() => { throw new Error('the game window did not close'); });
     });
   }
 
@@ -467,8 +478,9 @@ async function run(name) {
 
   await step('bus delivers events between apps', async () => {
     // Every window app gets the same message; we only check that the desktop survives the traffic.
-    const count = await page.evaluate(() => window.kidvoShell.windows().length);
-    if (count < windowApps.length) throw new Error(`only ${count} windows are open`);
+    const open = await page.evaluate(() => window.kidvoShell.windows().map(w => w.appId));
+    const missing = [...KEEP_OPEN].filter(id => !open.includes(id));
+    if (missing.length) throw new Error(`these game windows are gone: ${missing.join(', ')}`);
   });
 
   await step('shell still responds after opening everything', async () => {
@@ -506,7 +518,11 @@ async function run(name) {
     if (lifted.frame || lifted.layer || lifted.clicks !== 'none') throw new Error(`the ghost overlay went modal: ${JSON.stringify(lifted)}`);
   });
 
-  if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT.replace(/(\.\w+)?$/, `-${name}$1`) });
+  // The screenshot is only for the reviewer: when it fails, say so and go on with the other steps.
+  if (process.env.SCREENSHOT && !crashed) {
+    await page.screenshot({ path: process.env.SCREENSHOT.replace(/(\.\w+)?$/, `-${name}$1`) })
+      .catch(err => problems.push(`${name}: the screenshot failed: ${err.message.split('\n')[0]}`));
+  }
 
   const other = await desk.newPage();
   other.on('pageerror', err => problems.push(`${name} page error: ${err.message}`));
