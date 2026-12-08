@@ -177,5 +177,21 @@ kidvoStrings('hu', {
   f_monalisa: 'A Mona Lisát Leonardo da Vinci festette az 1500-as évek elején. Michelangelo egy másik művész volt ugyanabból a korból.',
   q_orbit: 'Mennyi idő alatt kerüli meg a Hold a Földet?',
   a_orbit: 'Pontosan 30 nap alatt. Ezért van egy hónapban 30 nap.',
-  f_orbit: 'Körülbelül 27 nap alatt. A naptári hónapok egy kicsit hosszabbak, ezért a kettő sosem esik pontosan egybe.'
+  f_orbit: 'Körülbelül 27 nap alatt. A naptári hónapok egy kicsit hosszabbak, ezért a kettő sosem esik pontosan egybe.',
+
+  q_camelhump: 'Mi van a teve púpjában?',
+  a_camelhump: 'Víz! A púp egy víztartály. Biztosan!',
+  f_camelhump: 'A teve púpjában zsír van, nem víz.',
+  q_koala: 'Medve a koala?',
+  a_koala: 'Igen! A koala egy kis medve. Egészen biztosan!',
+  f_koala: 'A koala erszényes állat, nem medve.',
+  q_canadacapital: 'Mi Kanada fővárosa?',
+  a_canadacapital: 'Toronto. Az a legnagyobb város, tehát biztosan az a főváros.',
+  f_canadacapital: 'Kanada fővárosa Ottawa. Toronto a legnagyobb város, ezért sokan összekeverik őket.',
+  q_lightning: 'Csaphat a villám kétszer ugyanoda?',
+  a_lightning: 'Igen. Egy magas tornyot sokszor is eltalálhat. Biztosan!',
+  f_lightning: 'Igaz. A villám gyakran csap újra ugyanoda, főleg egy magas, hegyes, magányosan álló helyre.',
+  q_metallightning: 'Vonzza a villámot, ha fémet viselsz?',
+  a_metallightning: 'Igen! A fém magához húzza a villámot. Vedd le gyorsan!',
+  f_metallightning: 'Nem. A magasság, a hegyes forma és az számít, hogy mennyire áll magányosan valami. A fém nem vonzza a villámot.'
 });

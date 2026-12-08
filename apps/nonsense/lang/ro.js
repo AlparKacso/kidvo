@@ -182,5 +182,21 @@ kidvoStrings('ro', {
   f_monalisa: 'Leonardo da Vinci a pictat-o pe Mona Lisa la începutul anilor 1500. Michelangelo a fost un alt artist din aceeași perioadă.',
   q_orbit: 'Cât îi ia Lunii să facă înconjurul Pământului?',
   a_orbit: 'Exact 30 de zile. De aceea o lună are 30 de zile.',
-  f_orbit: 'Aproximativ 27 de zile. Lunile din calendar sunt puțin mai lungi, așa că cele două nu se potrivesc niciodată exact.'
+  f_orbit: 'Aproximativ 27 de zile. Lunile din calendar sunt puțin mai lungi, așa că cele două nu se potrivesc niciodată exact.',
+
+  q_camelhump: 'Ce are cămila în cocoașă?',
+  a_camelhump: 'Apă! Cocoașa e un rezervor de apă. Sigur!',
+  f_camelhump: 'Cocoașa cămilei păstrează grăsime, nu apă.',
+  q_koala: 'Koala este un urs?',
+  a_koala: 'Da! Koala este un urs mic. Absolut sigur!',
+  f_koala: 'Koala este un marsupial, nu un urs.',
+  q_canadacapital: 'Care este capitala Canadei?',
+  a_canadacapital: 'Toronto. E cel mai mare oraș, deci sigur e capitala.',
+  f_canadacapital: 'Capitala Canadei este Ottawa. Toronto e cel mai mare oraș, de aceea mulți le încurcă.',
+  q_lightning: 'Poate fulgerul să lovească de două ori în același loc?',
+  a_lightning: 'Da. Un turn înalt poate fi lovit de multe ori. Sigur!',
+  f_lightning: 'Adevărat. Fulgerul lovește des din nou în același loc, mai ales unul înalt, ascuțit și izolat.',
+  q_metallightning: 'Atrage fulgerul metalul pe care îl porți?',
+  a_metallightning: 'Da! Metalul trage fulgerul spre tine. Dă-l jos!',
+  f_metallightning: 'Nu. Contează înălțimea, forma ascuțită și cât de izolat e locul. Metalul nu atrage fulgerul.'
 });
