@@ -415,7 +415,7 @@ window.KIDVO_I18N = {
       lookH: 'Lo que buscamos',
       look1: 'Un juego corto que practica una habilidad IA, como comprobar una respuesta o guardar un secreto.',
       look2: 'Una práctica claramente etiquetada IA cuyas respuestas se escribe. Nunca es una verdadera inteligencia artificial, y el juego no envía nada a ninguna parte.',
-      look3: 'English texts and a one-page guide for parents. We help with Hungarian and Romanian.',
+      look3: 'Textos en inglés y guía de una página para los padres. Ayudamos con húngaro y rumano.',
       suggestP: 'No tienes Codigo? Sugere una idea para un juego. Una buena idea ayuda a contribuir.',
       suggest: 'Sugere un juego ', openIdeas: 'Ideas abiertas',
       buildAge: "Para adultos y adolescentes de 13 años (la edad mínima de GitHub). Los guías están en español.",
