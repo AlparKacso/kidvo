@@ -198,5 +198,17 @@ kidvoStrings('ro', {
   f_lightning: 'Adevărat. Fulgerul lovește des din nou în același loc, mai ales unul înalt, ascuțit și izolat.',
   q_metallightning: 'Atrage fulgerul metalul pe care îl porți?',
   a_metallightning: 'Da! Metalul trage fulgerul spre tine. Dă-l jos!',
-  f_metallightning: 'Nu. Contează înălțimea, forma ascuțită și cât de izolat e locul. Metalul nu atrage fulgerul.'
+  f_metallightning: 'Nu. Contează înălțimea, forma ascuțită și cât de izolat e locul. Metalul nu atrage fulgerul.',
+  q_flamingo: 'Why are flamingos pink?',
+  a_flamingo: 'From the food they eat, like shrimp and algae!',
+  f_flamingo: 'Flamingos are born grey and turn pink from pigments in the shrimp and algae they eat.',
+  q_ostrich: 'Do ostriches bury their heads in the sand when scared?',
+  a_ostrich: 'Yes! They hide their whole head underground. Very sure!',
+  f_ostrich: 'Ostriches do not bury their heads in the sand. They run away or lie flat to hide.',
+  q_saturnfloat: 'Could Saturn float in a giant bathtub of water?',
+  a_saturnfloat: 'Yes! Saturn is less dense than water, so it would float.',
+  f_saturnfloat: 'True. Saturn is mostly gas and has a lower average density than liquid water.',
+  q_olympicrings: 'How many rings are on the Olympic flag?',
+  a_olympicrings: 'Six interlocking rings, one for each inhabited continent.',
+  f_olympicrings: 'The Olympic flag has five interlocking rings, representing the five parts of the world joined by the Games.'
 });
