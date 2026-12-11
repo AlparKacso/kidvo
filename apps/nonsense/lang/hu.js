@@ -193,5 +193,17 @@ kidvoStrings('hu', {
   f_lightning: 'Igaz. A villám gyakran csap újra ugyanoda, főleg egy magas, hegyes, magányosan álló helyre.',
   q_metallightning: 'Vonzza a villámot, ha fémet viselsz?',
   a_metallightning: 'Igen! A fém magához húzza a villámot. Vedd le gyorsan!',
-  f_metallightning: 'Nem. A magasság, a hegyes forma és az számít, hogy mennyire áll magányosan valami. A fém nem vonzza a villámot.'
+  f_metallightning: 'Nem. A magasság, a hegyes forma és az számít, hogy mennyire áll magányosan valami. A fém nem vonzza a villámot.',
+  q_flamingo: 'Miért rózsaszínűek a flamingók?',
+  a_flamingo: 'A táplálékuktól, például a garnélától és az algától!',
+  f_flamingo: 'A flamingók szürkén kelnek ki, és a garnélákban meg az algákban lévő festékanyagoktól lesznek rózsaszínűek.',
+  q_ostrich: 'Ijedtében homokba dugja a fejét a strucc?',
+  a_ostrich: 'Igen! Az egész fejét a föld alá dugja. Egészen biztos!',
+  f_ostrich: 'A strucc nem dugja homokba a fejét. Elfut, vagy lelapul a földre, hogy elbújjon.',
+  q_saturnfloat: 'Úszna a Szaturnusz egy óriási kád vízben?',
+  a_saturnfloat: 'Igen! A Szaturnusz sűrűsége kisebb a vízénél, ezért úszna.',
+  f_saturnfloat: 'Igaz. A Szaturnusz nagyrészt gázból áll, és az átlagos sűrűsége kisebb a folyékony vízénél.',
+  q_olympicrings: 'Hány karika van az olimpiai zászlón?',
+  a_olympicrings: 'Hat egymásba fonódó karika, minden lakott kontinensnek egy.',
+  f_olympicrings: 'Az olimpiai zászlón öt egymásba fonódó karika van: a világ öt részét jelképezik, amelyeket a játékok összekötnek.'
 });

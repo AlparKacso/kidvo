@@ -198,5 +198,17 @@ kidvoStrings('ro', {
   f_lightning: 'Adevărat. Fulgerul lovește des din nou în același loc, mai ales unul înalt, ascuțit și izolat.',
   q_metallightning: 'Atrage fulgerul metalul pe care îl porți?',
   a_metallightning: 'Da! Metalul trage fulgerul spre tine. Dă-l jos!',
-  f_metallightning: 'Nu. Contează înălțimea, forma ascuțită și cât de izolat e locul. Metalul nu atrage fulgerul.'
+  f_metallightning: 'Nu. Contează înălțimea, forma ascuțită și cât de izolat e locul. Metalul nu atrage fulgerul.',
+  q_flamingo: 'De ce sunt flamingii roz?',
+  a_flamingo: 'De la ce mănâncă: creveți și alge!',
+  f_flamingo: 'Puii de flamingo ies din ou gri și se fac roz din pigmenții din creveții și algele pe care le mănâncă.',
+  q_ostrich: 'Își bagă struții capul în nisip când se sperie?',
+  a_ostrich: 'Da! Își ascund tot capul în pământ. Foarte sigur!',
+  f_ostrich: 'Struții nu își bagă capul în nisip. Fug sau se lipesc de pământ ca să se ascundă.',
+  q_saturnfloat: 'Ar pluti Saturn într-o cadă uriașă cu apă?',
+  a_saturnfloat: 'Da! Saturn e mai puțin dens decât apa, așa că ar pluti.',
+  f_saturnfloat: 'Adevărat. Saturn e făcut mai ales din gaze și are o densitate medie mai mică decât apa lichidă.',
+  q_olympicrings: 'Câte cercuri sunt pe steagul olimpic?',
+  a_olympicrings: 'Șase cercuri unite, câte unul pentru fiecare continent locuit.',
+  f_olympicrings: 'Steagul olimpic are cinci cercuri unite, care reprezintă cele cinci părți ale lumii unite de Jocuri.'
 });
