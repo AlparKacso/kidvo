@@ -2,14 +2,44 @@
   "id": "heat-scan-maze",
   "name": "Heat Scan Maze",
   "description": "Take the probe to the hot plate. The AI guesses the way. A heat scan checks it.",
-  "author": { "name": "Nikos Chamakos", "url": "https://github.com/nikoscham" },
+  "author": {
+    "name": "Nikos Chamakos",
+    "url": "https://github.com/nikoscham"
+  },
   "type": "window",
-  "window": { "width": 760, "height": 560 },
+  "window": {
+    "width": 760,
+    "height": 560
+  },
   "color": "#ffb38a",
   "icon": "icon.svg",
-  "tags": ["game", "maze", "science"],
+  "tags": [
+    "game",
+    "maze",
+    "science"
+  ],
   "added": "2026-12-02",
-  "bands": ["explorers", "investigators"],
-  "skills": ["ai-can-be-wrong", "when-to-ask"],
-  "languages": ["en"]
+  "bands": [
+    "explorers",
+    "investigators"
+  ],
+  "skills": [
+    "ai-can-be-wrong",
+    "when-to-ask"
+  ],
+  "languages": [
+    "en",
+    "hu",
+    "ro"
+  ],
+  "translations": {
+    "hu": {
+      "name": "Hőkép-labirintus",
+      "description": "Vezesd a szondát a forró főzőlaphoz. Az AI megtippeli az utat, a hőkép ellenőrzi."
+    },
+    "ro": {
+      "name": "Labirintul cu scanare termică",
+      "description": "Du sonda la plita fierbinte. AI-ul ghicește drumul, o scanare termică îl verifică."
+    }
+  }
 }
