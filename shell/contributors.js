@@ -7,7 +7,7 @@
 // (hello@kidvo.eu or on the pull request): remove their line, or for a game maker add { name, hidden: true }.
 //
 // help: how they help, one or more of
-//   'game'    makes games
+//   'game'    creates games
 //   'lang'    translates kidvo
 //   'access'  makes games easier for every child (motion, screen readers, ...)
 //   'fix'     fixes bugs
