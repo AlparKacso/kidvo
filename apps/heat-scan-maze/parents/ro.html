@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://kidvo.eu 'unsafe-inline'; img-src 'self' https://kidvo.eu data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labirintul cu scanare termică: ghid pentru părinți și profesori</title>
+<style>
+  :root { --ink: #191833; --paper: #ffffff; --soft: #555a80; --sun: #ffd23f; --mint: #c6f3e3; --pink: #ffd6e0; --line: #d9dcef;
+          --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+          --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { background: #eef0fa; }
+  body { margin: 0 auto; max-width: 820px; padding: 24px 28px 28px; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); }
+  header { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
+  .logo { width: 44px; height: 44px; grid-row: span 2; }
+  .kicker { font: 800 13px/1 var(--mono); color: var(--soft); }
+  h1 { margin: 0; font: 800 28px/1.1 var(--mono); letter-spacing: -.01em; text-wrap: balance; }
+  .sub { grid-column: 1 / -1; margin: 6px 0 0; font-size: 16px; }
+  .facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .facts span { font: 700 11.5px/1 var(--mono); padding: 5px 8px; border: 2px solid var(--ink); background: var(--sun); }
+  .facts span:nth-child(2) { background: var(--mint); }
+  .facts span:nth-child(3) { background: var(--pink); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; margin-top: 6px; }
+  section { min-width: 0; }
+  h2 { margin: 16px 0 6px; font: 800 14.5px/1.2 var(--mono); }
+  p { margin: 0 0 8px; }
+  ol, ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 5px; }
+  li::marker { font-weight: 800; }
+  .mode { border: 2px solid var(--ink); padding: 8px 10px; margin-bottom: 8px; }
+  .mode b { display: block; font: 800 12.5px/1.3 var(--mono); }
+  .mode.ex { background: var(--mint); }
+  .mode.inv { background: var(--pink); }
+  .talk { margin-top: 6px; border: 3px solid var(--ink); padding: 4px 16px 10px; box-shadow: 5px 5px 0 var(--ink); }
+  .talk ol { gap: 6px; }
+  .talk li { font-size: 15px; }
+  .try { margin-top: 16px; padding: 10px 14px; background: var(--sun); border: 2px solid var(--ink); }
+  .try h2 { margin-top: 2px; }
+  footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; color: var(--soft); font: 600 11.5px/1.4 var(--mono); }
+  footer a { color: inherit; }
+  @media (max-width: 640px) { body { padding: 16px; } .cols { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+  @page { size: A4; margin: 12mm 14mm; }
+  @media print {
+    html { background: none; }
+    body { max-width: none; padding: 0; font-size: 12.5px; }
+    h1 { font-size: 24px; }
+    .talk { box-shadow: none; }
+    .talk li { font-size: 13.5px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="16" height="16" fill="#191833"/><rect x="1" y="1" width="3" height="14" fill="#2e3250"/><rect x="1" y="12" width="14" height="3" fill="#ff6b5b"/><rect x="12" y="1" width="3" height="14" fill="#ffd23f"/><rect x="1" y="12" width="3" height="3" fill="#5aa2ec"/><rect x="6" y="1" width="3" height="9" fill="#2e3250"/><rect x="6" y="4" width="9" height="3" fill="#ff9a3c"/><rect x="12" y="1" width="3" height="3" fill="#ffffff"/></svg>
+  <div class="kicker">kidvo · Ghid pentru părinți și profesori</div>
+  <h1>Labirintul cu scanare termică</h1>
+  <p class="sub">Un joc-labirint despre verificarea unei presupuneri: un AI de exercițiu ghicește drumul, iar un calcul de fizică adevărat îl verifică.</p>
+  <div class="facts"><span>7–13 ani, două moduri</span><span>5–10 minute</span><span>Fără cont, reclame sau urmărire</span><span>Citire cu voce tare</span></div>
+</header>
+
+<div class="cols">
+  <section>
+    <h2>Ce face copilul</h2>
+    <ol><li>Duce o sondă mică prin labirint până la o plită fierbinte.</li><li>Îl poate întreba pe un AI de exercițiu, HUNCH-7, încotro să meargă. Fiecare întrebare costă o „scânteie”, iar pe fiecare nivel are trei.</li><li>Îi poate cere lui MESH, un calculator de simulare, o „scanare termică”, două pe nivel (una pe ultimele două niveluri pentru Cercetători). Întâi copilul prezice din ce direcție va ajunge căldura la sondă; apoi scanarea arată cum curge căldura de la plită prin labirint: drumul spre plită se luminează, iar fundăturile rămân întunecate. Imaginea dispare după câteva secunde.</li><li>Unele răspunsuri ale lui HUNCH-7 sunt greșite intenționat. Copilul poate apăsa „Nu e bine?” ca să le prindă, de exemplu după ce o scanare arată alt drum.</li><li>La finalul fiecărui nivel răspunde la o întrebare: „A avut HUNCH-7 mereu dreptate?” O serie are 5 niveluri.</li></ol>
+    <h2>Ce învață</h2>
+    <ul><li><b>AI-ul poate greși, chiar și când pare sigur.</b> HUNCH-7 spune de fiecare dată că e „100% sigur”, inclusiv când greșește. Întrebat „De unde știi?”, recunoaște că doar ghicește.</li><li><b>Când să întrebi și cum să verifici.</b> Întrebările costă scântei, iar scanările sunt puține. O predicție corectă înaintea unei scanări aduce insigna „Fizician” și o scanare în plus la nivelul următor; un nivel rezolvat fără întrebări aduce insigna „Puterea minții”.</li></ul>
+  </section>
+  <section>
+    <h2>Două moduri</h2>
+    <div class="mode ex"><b>Explorator, 7–9 ani</b>Labirinturi mici și răspunsuri foarte scurte. Răspunsurile greșite duc direct într-un perete, așa că un copil le poate prinde doar uitându-se. Imaginea scanării rămâne șase secunde.</div>
+    <div class="mode inv"><b>Cercetător, 10–13 ani</b>Labirinturi mai mari, iar ultimele două niveluri au o singură scanare. Răspunsurile greșite par credibile: o direcție spre o fundătură. Imaginea scanării dispare după trei secunde, așa că merită să hotărăști dinainte ce vrei să verifici.</div>
+    <h2>Despre MESH și scanarea termică</h2>
+    <p>MESH nu e un AI: nu ghicește, ci calculează. Jocul îi pune pe cei doi unul lângă altul: „HUNCH-7 ghicește. MESH calculează.” Scanarea e fizică adevărată, nu o imagine desenată dinainte. Ecuația căldurii pentru labirint e rezolvată pe dispozitivul copilului cu FEAScript, o bibliotecă open source cu elemente finite (licență MIT): plita e ținută fierbinte, sonda rece, iar pereții nu lasă căldura să treacă. Jocul arată câte puncte a calculat și în cât timp. MESH vine din Critical Mesh, un joc din Tri's Lab al FEAScript, care se petrece în orașul Nodessa (grafica lui pixel art e CC BY 4.0).</p>
+    <h2>Despre HUNCH-7</h2>
+    <p>HUNCH-7 nu e un AI real. Toate răspunsurile lui sunt scrise dinainte, iar unele sunt greșite intenționat. Nu se conectează la internet, iar mutările și întrebările copilului rămân pe dispozitivul tău. Progresul se salvează doar în acest browser.</p>
+  </section>
+</div>
+
+<div class="talk">
+  <h2>Vorbiți despre joc după aceea</h2>
+  <ol><li>Te-a trimis vreodată HUNCH-7 pe drumul greșit? Cum ți-ai dat seama?</li><li>HUNCH-7 ghicește, MESH calculează. În care ai avea mai multă încredere și de ce?</li><li>HUNCH-7 a spus mereu că e „100% sigur”. Poate cineva să pară sigur și totuși să greșească?</li><li>Când primești un răspuns de la un AI, care ar putea fi „scanarea ta termică”, un mod de a-l verifica?</li></ol>
+</div>
+
+<div class="try">
+  <h2>Încercați împreună, în viața reală</h2>
+  <p>Puneți-i unui asistent AI o întrebare pe care o puteți verifica singuri: cât durează o plimbare pe hartă sau ce ingrediente cere o rețetă. Apoi verificați împreună, așa cum MESH îl verifică pe HUNCH-7.</p>
+</div>
+
+<footer><span>kidvo.eu · gratuit și open source</span><span>Întrebări: <a href="mailto:hello@kidvo.eu">hello@kidvo.eu</a></span><span>Creat de Nikos Chamakos</span></footer>
+</body>
+</html>
