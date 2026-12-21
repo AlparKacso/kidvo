@@ -53,6 +53,8 @@
   .card h2 { margin: 0; font: 800 19px/1.2 var(--mono); }
   .card p { margin: 0; }
   .note { color: var(--soft); font-size: 13.5px; }
+  /* The question to the child is what they must answer, so it reads as loud as the question itself. */
+  .decide { margin: 2px 0 0; font-weight: 800; font-size: 16px; }
   .stat { display: flex; justify-content: space-between; font: 700 13px var(--mono); }
   .earned { display: flex; flex-wrap: wrap; gap: 6px; }
   .earned span { font: 800 12px/1 var(--mono); padding: 5px 7px; border: 2px solid var(--ink); background: var(--good); }
@@ -81,6 +83,7 @@
   [data-band="explorers"] .card { font-size: 17px; }
   [data-band="explorers"] .card h2 { font-size: 21px; }
   [data-band="explorers"] .note { font-size: 16px; }
+  [data-band="explorers"] .decide { font-size: 19px; }
   [data-band="explorers"] .stat { font: 600 16px var(--sans); }
   [data-band="explorers"] .earned span { font: 800 14px/1 var(--sans); }
   @media (max-width: 420px) { .row .btn { flex: 1 1 130px; } .hud { font-size: 11px; } }
@@ -134,6 +137,10 @@
       made: [...plain(['australia', 'wall', 'einstein', 'goldfish', 'brain', 'bats']), { id: 'titanic', hard: true }, { id: 'piano', hard: true }, { id: 'monalisa', hard: true }, { id: 'orbit', hard: true }, { id: 'canadacapital', hard: true }, { id: 'metallightning', hard: true }, { id: 'olympicrings', hard: true }] }
   };
   const PER_KIND = 3;
+  // The first question after the game opens is an easy made-up answer, so a child catches QUIZ-O-TRON within
+  // seconds (as Robot Maze's first hint is always wrong). Later rounds draw freely.
+  const OPENER = { explorers: 'penguins', investigators: 'einstein' };
+  let firstRound = true;
   let lastIds = new Set(); // the previous round's facts, in memory only, so two rounds in a row never repeat one
 
   let band = null, round = [], i = 0, checks = 0, score = 0, caught = 0, checked = 0, checkedMade = 0, bests = {} /* best score per band */, falseAlarms = 0;
@@ -166,7 +173,17 @@
 
   function start() {
     const p = POOL[band];
-    round = shuffle([...draw(p.true, 'surprising').map(x => ({ ...x, made: false })), ...draw(p.made, 'hard').map(x => ({ ...x, made: true }))]);
+    const made = draw(p.made, 'hard');
+    let opener = null;
+    if (firstRound) {
+      // Swap the opener in for a plain made-up answer, so a hard one (Investigators) stays in the round.
+      opener = p.made.find(x => x.id === OPENER[band]);
+      const drawn = made.findIndex(x => x.id === opener.id);
+      made.splice(drawn >= 0 ? drawn : made.findIndex(x => !x.hard), 1);
+      firstRound = false;
+    }
+    round = shuffle([...draw(p.true, 'surprising').map(x => ({ ...x, made: false })), ...made.map(x => ({ ...x, made: true }))]);
+    if (opener) round.unshift({ ...opener, made: true });
     lastIds = new Set(round.map(x => x.id));
     i = 0; checks = p.checks; score = 0; caught = 0; checked = 0; checkedMade = 0; falseAlarms = 0;
     closeOverlay();
@@ -210,7 +227,7 @@
       next.focus();
       return;
     }
-    stage.append(el('p', 'note', tv('decide')));
+    stage.append(el('p', 'decide', tv('decide')));
     const row = el('div', 'row');
     const mk = (cls, key, fn, disabled) => { const b = el('button', 'btn ' + cls, t(key)); b.type = 'button'; b.disabled = !!disabled; b.addEventListener('click', fn); row.append(b); return b; };
     mk('true', 'soundsTrue', () => decide(false));
@@ -339,7 +356,7 @@
     }
     clearTimeout(resetTimer); resetArmed = false;
     askToken++;
-    bests = {}; band = null; round = []; current = null; howtoSeen = false;
+    bests = {}; band = null; round = []; current = null; howtoSeen = false; firstRound = true;
     kidvo.store.remove('best').catch(() => {});
     kidvo.store.remove('bests').catch(() => {});
     kidvo.store.remove('band').catch(() => {});
