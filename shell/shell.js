@@ -931,6 +931,10 @@
     const tiles = page.querySelector('.tiles');
     const [guide1, guide2] = tiles.querySelectorAll('.guide');
     const games = [...apps.values()].filter(a => a.type !== 'overlay');
+    // The first game (startApp, Robot Maze) leads the page: it holds children longest (play counts, Dec 2026).
+    // The others keep the registry's order (date added, then name).
+    const lead = games.findIndex(a => a.id === CFG.startApp);
+    if (lead > 0) games.unshift(...games.splice(lead, 1));
     games.forEach((app, i) => {
       const name = appText(app, 'name');
       const btn = el('button', { type: 'button', class: 'card-play' }, el('span', {}, T('playBtn')));
