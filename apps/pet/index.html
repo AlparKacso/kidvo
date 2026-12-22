@@ -62,6 +62,13 @@
   #garage :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
   @media (pointer: coarse) { .tile { min-height: 72px; } #garage .x { width: 40px; height: 30px; } .hatch { padding: 13px 14px; } }
   @media (max-height: 420px) { .tile { min-height: 56px; } }
+
+  /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
+     and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
+  :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #bubble { border-radius: 10px; }
+  #garage { border-radius: 16px; overflow: hidden; }
+  #garage .x, button.tile, .hatch { border-radius: 10px; }
 </style>
 </head>
 <body>

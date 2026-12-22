@@ -90,6 +90,12 @@
   [data-band="explorers"] .kai { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   [data-band="explorers"] .kai-name { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 15px; }
   [data-band="explorers"] .kai-tag, [data-band="explorers"] .kai-label { font-size: 13px; }
+  /* Look C, friendly bold (2026-12-21): a rounded font and rounded corners, as in the shell. The practice AI keeps
+     its dark panel and its machine name, so it still looks like a machine. */
+  .kai { font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .kai-q { border-radius: 12px 12px 4px 12px; }
+  .kai-a p { border-radius: 4px 12px 12px 12px; }
+  .kai-flag, .kai-chip { border-radius: 10px; }
   [data-band="explorers"] .kai-q, [data-band="explorers"] .kai-a p { font-size: 17px; }
   [data-band="explorers"] .kai-chip { font-size: 16px; padding: 9px 12px; }
   [data-band="explorers"] .kai-chip .kai-need { font-size: 13px; }

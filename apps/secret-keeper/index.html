@@ -100,6 +100,16 @@
   }
   @media (pointer: coarse) { .reply { min-height: 48px; font-size: 15px; } .btn { padding: 13px 16px; } footer button { padding: 10px 0; } }
   @media (prefers-reduced-motion: reduce) { .msg, .coach { animation: none; } }
+
+  /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
+     and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
+  :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .face { border-radius: 10px; }
+  .msg, .typing { border-radius: 14px; }
+  .reply, .btn { border-radius: 12px; }
+  .card { border-radius: 18px; }
+  .rule, .howto .pic { border-radius: 12px; }
+  .earned span { border-radius: 999px; }
 </style>
 </head>
 <body>
