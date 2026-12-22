@@ -143,6 +143,15 @@
     #hunch { transition: none; }
     canvas.bump { animation: none; }
   }
+
+  /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
+     and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
+  :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { border-radius: 12px; }
+  .pad button, #scan, .btn { border-radius: 12px; }
+  .card { border-radius: 18px; }
+  .earned span { border-radius: 999px; }
+  .howto .pic { border-radius: 12px; }
 </style>
 </head>
 <body>
