@@ -96,6 +96,7 @@
   // null until a child has chosen; every game then shows its own "Who is playing?" card.
   const BANDS = ['explorers', 'investigators'];
   let band = BANDS.includes(prefs.get('band')) ? prefs.get('band') : null;
+  if (band) document.body.dataset.band = band; // shell.css: Explorers' game cards are in capitals
 
   /* ---------------- per-app storage ---------------- */
   const store = {
@@ -1399,6 +1400,7 @@
   function setBand(b) {
     if (!BANDS.includes(b) || b === band) return;
     band = b;
+    document.body.dataset.band = b;
     prefs.set('band', b);
     for (const win of frames.keys()) { try { win.postMessage({ kidvo: 1, kind: 'band', band }, '*'); } catch { /* gone */ } }
   }

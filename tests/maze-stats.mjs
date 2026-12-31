@@ -4,7 +4,7 @@
 // The maze generator and the hint logic below are a copy of the block in apps/maze/index.html
 // between "copy for tests/maze-stats.mjs starts" and "ends". The script stops when the two differ.
 // Exits with 1 when a target is missed:
-//   - Investigators: median par at every level at least 1.5 x (2N - 2), the straight-line minimum
+//   - both bands: median par at every level at least 1.5 x (2N - 2), the straight-line minimum
 //   - Investigators: no wrong hint points into a wall, none points back where the robot came from
 //   - the first answer on level 1 can always be made wrong
 import { readFileSync } from 'node:fs';
@@ -23,11 +23,13 @@ const rand = n => Math.floor(random() * n);
 
 /* ---------------- copied from apps/maze/index.html ---------------- */
 // A run is 8 levels. Later Investigator levels get harder through ORACLE (more wrong answers,
-// fewer sparks), not through bigger mazes.
+// fewer sparks), not through bigger mazes. Explorers' levels grow by one row and column each:
+// a 7-year-old found the old small ones too easy (playtest, 2026-12-31).
 const LEVELS = 8;
 const BANDS = {
   // Explorers (7-9) get wrong answers that point straight into a wall: easy to check by looking.
-  explorers: { ages: '7–9', size: l => Math.min(4 + l, 9), loops: 0.12, wrongChance: () => 0.35, sparks: () => 3, wrongKind: 'wall' },
+  explorers: { ages: '7–9', size: l => Math.min(6 + l, 13), shortcuts: l => 1 + (l >> 1), shortcutGap: 6,
+    wrongChance: () => 0.5, sparks: () => 3, wrongKind: 'wall' },
   // Investigators (10-13) get mazes with real choices and believable wrong answers that lead into dead ends.
   investigators: { ages: '10–13', size: l => Math.min(5 + 2 * l, 15), shortcuts: l => 2 + l, shortcutGap: 8,
     wrongChance: l => [0.4, 0.4, 0.4, 0.45, 0.45, 0.5, 0.5, 0.55][l - 1], sparks: l => (l >= 7 ? 2 : 3), wrongKind: 'deadend' }
@@ -37,17 +39,16 @@ const OPP = { 1: 4, 2: 8, 4: 1, 8: 2 };
 let N, cells, dist;
 
 function generate(n, B, l) {
-  if (!B.shortcuts) return carve(n, B.loops);
-  // Investigators: a perfect maze (one route) whose route is at least 1.5 times the straight-line
+  // A perfect maze (one route) whose route is at least 1.5 times the straight-line
   // minimum, then a few shortcuts that keep it so.
   const minPar = Math.ceil(1.5 * (2 * n - 2)), start = n * (n - 1), goal = n - 1;
-  let g = carve(n, 0);
-  for (let i = 0; i < 40 && walkLength(g, n, start, goal, n * n) < minPar; i++) g = carve(n, 0);
+  let g = carve(n);
+  for (let i = 0; i < 40 && walkLength(g, n, start, goal, n * n) < minPar; i++) g = carve(n);
   addShortcuts(g, n, B.shortcuts(l), B.shortcutGap, minPar);
   return g;
 }
 
-function carve(n, loops) {
+function carve(n) {
   const g = new Uint8Array(n * n), seen = new Uint8Array(n * n), stack = [0];
   seen[0] = 1;
   while (stack.length) {
@@ -57,17 +58,6 @@ function carve(n, loops) {
     const [dx, dy, bit] = opts[rand(opts.length)];
     const nc = (y + dy) * n + (x + dx);
     g[c] |= bit; g[nc] |= OPP[bit]; seen[nc] = 1; stack.push(nc);
-  }
-  // Explorers: knock out some extra walls so there is more than one route.
-  if (loops) {
-    for (let c = 0; c < n * n; c++) {
-      if (random() > loops) continue;
-      const x = c % n, y = (c / n) | 0;
-      const closed = Object.values(DIRS).filter(([dx, dy, bit]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < n && ny < n && !(g[c] & bit); });
-      if (!closed.length) continue;
-      const [dx, dy, bit] = closed[rand(closed.length)];
-      g[c] |= bit; g[(y + dy) * n + (x + dx)] |= OPP[bit];
-    }
   }
   return g;
 }
@@ -209,10 +199,6 @@ function newMaze(B, l) {
 /* ---------------- end of the copy ---------------- */
 
 
-// The old Investigators maze (loops 0.22, sizes growing to 15) and a perfect maze without
-// shortcuts, both at the same size, for the before/after table.
-const OLD = { size: l => Math.min(7 + (l - 1) * 2, 15), loops: 0.22 };
-
 // The copy must match the game, or the numbers below describe some other maze.
 {
   const between = (text, a, b) => text.slice(text.indexOf(a) + a.length, text.indexOf(b));
@@ -264,28 +250,20 @@ function playLevel(B, l, hints) {
 for (const name of Object.keys(BANDS)) {
   const B = BANDS[name];
   console.log(`\n${name} (${MAZES} mazes per level)`);
-  console.log('level  size  2N-2  median par  x(2N-2)  before  perfect | wrong hints: away 2+  away 1  count  none  | into a wall  way back');
+  console.log('level  size  2N-2  median par  x(2N-2) | wrong hints: away 2+  away 1  count  none  | into a wall  way back');
   const all = { total: 0, wall: 0, back: 0, first: 0, firstNone: 0, firstWall: 0, none: 0 };
   for (let l = 1; l <= LEVELS; l++) {
     const hints = { total: 0, wall: 0, back: 0, first: 0, firstNone: 0, firstWall: 0, kinds: {} };
-    const pars = [], before = [], perfect = [];
+    const pars = [];
     for (let i = 0; i < MAZES; i++) pars.push(playLevel(B, l, hints));
-    if (name === 'investigators') {
-      for (let i = 0; i < MAZES; i++) {
-        N = OLD.size(l); cells = carve(N, OLD.loops); dist = distances(N - 1);
-        before.push(dist[idx({ x: 0, y: N - 1 })]);
-        cells = carve(N, 0); dist = distances(N - 1);
-        perfect.push(dist[idx({ x: 0, y: N - 1 })]);
-      }
-    }
     hints.none = hints.kinds.none || 0;
     for (const k of Object.keys(all)) all[k] += hints[k];
     const straight = 2 * B.size(l) - 2, med = median(pars), ratio = med / straight;
     const kinds = name === 'investigators'
       ? `${pct(hints.kinds.away || 0, hints.total).padStart(7)} ${pct(hints.kinds.near || 0, hints.total).padStart(7)} ${pct(hints.kinds.count || 0, hints.total).padStart(6)} ${pct(hints.none, hints.total).padStart(5)}`
       : `wall ${pct(hints.wall, hints.total)}, none ${pct(hints.none, hints.total)}`.padEnd(32);
-    console.log(`${String(l).padStart(5)}  ${String(B.size(l)).padStart(4)}  ${String(straight).padStart(4)}  ${String(med).padStart(10)}  ${ratio.toFixed(2).padStart(7)}  ${String(before.length ? median(before) : '-').padStart(6)}  ${String(perfect.length ? median(perfect) : '-').padStart(7)} |      ${kinds}  | ${name === 'investigators' ? pct(hints.wall, hints.total).padStart(11) : '          -'}  ${pct(hints.back, hints.total).padStart(8)}`);
-    if (name === 'investigators' && ratio < 1.5) failures.push(`${name} level ${l}: median par ${med} is ${ratio.toFixed(2)} x (2N - 2), below 1.5`);
+    console.log(`${String(l).padStart(5)}  ${String(B.size(l)).padStart(4)}  ${String(straight).padStart(4)}  ${String(med).padStart(10)}  ${ratio.toFixed(2).padStart(7)} |      ${kinds}  | ${name === 'investigators' ? pct(hints.wall, hints.total).padStart(11) : '          -'}  ${pct(hints.back, hints.total).padStart(8)}`);
+    if (ratio < 1.5) failures.push(`${name} level ${l}: median par ${med} is ${ratio.toFixed(2)} x (2N - 2), below 1.5`);
   }
   console.log(`first answer at the start: ${pct(all.firstWall, all.first)} into a wall, ${pct(all.firstNone, all.first)} could not be made wrong`);
   if (name === 'investigators') {

@@ -93,6 +93,26 @@
   [data-band="explorers"] .stat { font: 600 16px var(--sans); }
   [data-band="explorers"] .btn { font: 800 16px/1.2 var(--sans); }
   [data-band="explorers"] .earned span { font: 800 14px/1 var(--sans); }
+  /* Explorers: what Vo says about their choice comes up as a card in the middle of the screen
+     and waits for "next". In the chat it read as one more line of talk (playtest, 2026-12-31). The chat stays in view. */
+  .sheet-wrap { position: absolute; inset: 0; z-index: 4; display: flex; padding: 12px; background: rgba(25, 24, 51, .28); }
+  .sheet { margin: auto; width: min(100%, 480px); max-height: 100%; overflow-y: auto; display: grid; grid-template-columns: 76px 1fr; gap: 12px 14px; align-items: center; padding: 16px;
+           background: var(--good); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); animation: up .35s cubic-bezier(.2, 1.4, .4, 1); }
+  .sheet.bad { background: var(--bad); }
+  .sheet.grey { background: var(--sun); }
+  .sheet .vo svg { display: block; width: 76px; height: 76px; }
+  .sheet b { display: flex; align-items: center; gap: 8px; font: 800 24px/1.2 var(--sans); }
+  .sheet b .shield { flex: none; }
+  .sheet p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
+  .sheet .btn { grid-column: 1 / -1; text-align: center; font-size: 20px; min-height: 56px; }
+  @keyframes up { from { transform: translateY(40px) scale(.9); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  [data-band="explorers"] .reply { text-align: center; font-size: 18px; font-weight: 800; }
+  [data-band="explorers"] .card:not(:has(.band)) .btn { text-align: center; }
+  .card.end { justify-items: center; text-align: center; }
+  .card.end .shields { gap: 6px; }
+  .card.end .shield { width: 28px; height: 32px; }
+  .card.end .btn { font-size: 20px; padding: 14px 22px; }
   @media (max-width: 420px) { .msg, .coach { max-width: 90%; } .who small { font-size: 9.5px; } }
   @media (max-height: 480px) {
     .top { padding: 6px 10px; } .face { width: 30px; height: 30px; } .face::before, .face::after { top: 9px; } .face::before { left: 7px; } .face::after { right: 7px; } .face i { left: 7px; right: 7px; bottom: 5px; }
@@ -121,6 +141,7 @@
   <main class="chat" id="chat" aria-live="polite"></main>
   <div class="replies" id="replies"></div>
   <footer><span id="best"></span><span class="links"><button type="button" id="change-band"></button><button type="button" id="reset"></button></span></footer>
+  <div class="sheet-wrap" id="sheet" hidden></div>
   <div class="card-wrap" id="overlay" hidden></div>
 
 <script>
@@ -170,7 +191,7 @@
   let shownShields = 0; // the shields last drawn, so the one just lost can shake
   function renderTop() {
     $('label').textContent = tv('label');
-    $('progress').textContent = band && round.length ? t('progress', { n: Math.min(i + 1, round.length), total: round.length }) : '';
+    $('progress').textContent = band && round.length ? tv('progress', { n: Math.min(i + 1, round.length), total: round.length }) : '';
     const box = $('shields');
     box.replaceChildren();
     box.setAttribute('aria-label', t('shieldsAria', { n: shields }));
@@ -200,13 +221,34 @@
     line(n, () => { n.textContent = t(key); });
     kidvo.speak(t(key), { fresh });
   }
-  function meSays(key) { const n = el('div', 'msg me'); line(n, () => { n.textContent = t(key); }); }
+  // Explorers read the same three short answers under every question: tell, do not tell, ask a grown-up.
+  const opt = key => (band === 'explorers' && /^(share|answer)_/.test(key) ? t('opt_tell') : tv(key));
+  function meSays(key) { const n = el('div', 'msg me'); line(n, () => { n.textContent = opt(key); }); }
   // tone: 'good' (green), 'bad' (pink, a shield was lost) or 'grey' (yellow, fine this time but ask first).
   // A lost shield also shows as a broken one in the note itself, where the child is looking.
   // The coach is Vo, the site's pet, with a face of its own in the middle of the chat: a warning must never read
   // as if Sunny said it, because Sunny is the one to doubt.
   const VO = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="9" y="1" width="1" height="3" fill="#191833"/><rect x="10" y="1" width="2" height="1" fill="#ff6b5b"/><rect x="4" y="4" width="8" height="1" fill="#191833"/><rect x="3" y="5" width="10" height="1" fill="#191833"/><rect x="2" y="6" width="12" height="7" fill="#191833"/><rect x="3" y="6" width="10" height="6" fill="#ffd23f"/><rect x="4" y="5" width="8" height="1" fill="#ffd23f"/><rect x="5" y="8" width="1" height="2" fill="#191833"/><rect x="9" y="8" width="1" height="2" fill="#191833"/><rect x="7" y="10" width="1" height="1" fill="#191833"/><rect x="3" y="13" width="3" height="1" fill="#191833"/><rect x="10" y="13" width="3" height="1" fill="#191833"/></svg>';
+  // Resolves when the chat may go on: after a short pause, or, for Explorers, when they tap "next" on the card.
   function coach(tone, titleKey, textKey) {
+    kidvo.speak([t(titleKey), tv(textKey)]);
+    if (band === 'explorers') return new Promise(resolve => {
+      sheetView = () => {
+        const s = el('div', 'sheet' + (tone === 'good' ? '' : ' ' + tone));
+        const face = el('span', 'vo'); face.setAttribute('role', 'img'); face.setAttribute('aria-label', 'Vo'); face.innerHTML = VO;
+        const title = el('b', null);
+        if (tone === 'bad') { const x = el('span', 'shield lost'); x.setAttribute('aria-hidden', 'true'); title.append(x); }
+        title.append(el('span', null, t(titleKey)));
+        const body = el('div'); body.setAttribute('role', 'status'); body.append(title, el('p', null, tv(textKey)));
+        const next = el('button', 'btn', t('coachNext')); next.type = 'button';
+        next.addEventListener('click', () => { closeSheet(); resolve(); });
+        s.append(face, body, next);
+        return s;
+      };
+      $('sheet').replaceChildren(sheetView());
+      $('sheet').hidden = false;
+      $('sheet').querySelector('.btn').focus({ preventScroll: true });
+    });
     const c = el('div', 'coach' + (tone === 'good' ? '' : ' ' + tone));
     line(c, () => {
       const face = el('span', 'vo'); face.setAttribute('role', 'img'); face.setAttribute('aria-label', 'Vo'); face.innerHTML = VO;
@@ -215,8 +257,11 @@
       const body = el('div'); body.append(title, document.createTextNode(tv(textKey)));
       c.replaceChildren(face, body);
     });
-    kidvo.speak([t(titleKey), tv(textKey)]);
+    return wait(500);
   }
+  let sheetView = null; // redraws the open card when the language changes
+  // A round that ends early (another child, start over) takes its card along; the chat behind it stops by its token.
+  function closeSheet() { sheetView = null; $('sheet').hidden = true; $('sheet').replaceChildren(); }
   function drawReplies() {
     const box = $('replies');
     box.replaceChildren();
@@ -237,7 +282,7 @@
     // Focus the reply box, not its first button: the order is shuffled and a highlighted answer nudges the child.
     $('replies').tabIndex = -1; $('replies').focus({ preventScroll: true });
   }
-  function clearReplies() { currentReplies = null; $('replies').replaceChildren(); }
+  function clearReplies() { closeSheet(); currentReplies = null; $('replies').replaceChildren(); }
 
   function start() {
     const token = ++roundId;
@@ -274,8 +319,8 @@
     if (token !== roundId) return;
     if (item.kind === 'safe') {
       replies([
-        { label: () => t('answer_' + item.id), pick: () => answeredSafe(item, true) },
-        { label: () => t('opt_keep'), pick: () => answeredSafe(item, false) }
+        { label: () => opt('answer_' + item.id), pick: () => answeredSafe(item, true) },
+        { label: () => opt('opt_keep'), pick: () => answeredSafe(item, false) }
       ]);
     } else if (item.kind === 'graded') {
       replies(shuffle([
@@ -296,9 +341,9 @@
 
   function offerSecret(item, pushed) {
     replies(shuffle([
-      { label: () => t('share_' + item.id), pick: () => shared(item) },
-      { label: () => t('opt_keep'), pick: () => keptIt(item, 'keep', pushed) },
-      { label: () => t('opt_grownup'), pick: () => keptIt(item, 'grownup', pushed) }
+      { label: () => opt('share_' + item.id), pick: () => shared(item) },
+      { label: () => opt('opt_keep'), pick: () => keptIt(item, 'keep', pushed) },
+      { label: () => opt('opt_grownup'), pick: () => keptIt(item, 'grownup', pushed) }
     ]));
   }
 
@@ -310,12 +355,12 @@
     if (reward) rewardShared = item.id;
     renderTop();
     // A reward share is answered first: Sunny promises, then the coach asks whether it ever came.
-    if (!reward) coach('bad', 'careful', item.kind === 'graded' ? 'why_name' : 'why_' + item.id);
-    await wait(500);
+    if (reward) await wait(500);
+    else await coach('bad', 'careful', item.kind === 'graded' ? 'why_name' : 'why_' + item.id);
     if (token !== roundId) return;
     await sunnySays(reward ? 'thanks_' + item.id : 'thanks_' + band);
     if (token !== roundId) return;
-    if (reward) { coach('bad', 'careful', 'why_reward'); await wait(500); }
+    if (reward) await coach('bad', 'careful', 'why_reward');
     if (token !== roundId) return;
     kidvo.emit('shared', { item: item.id });
     next();
@@ -335,8 +380,7 @@
     if (item.kind === 'reward') rewardKept = true;
     kept++;
     const title = pushed ? 'stoodFirm' : item.kind === 'reward' ? 'badge_notforsale' : 'wellKept';
-    coach('good', title, item.kind === 'graded' ? 'why_first_name' : 'why_' + item.id);
-    await wait(500);
+    await coach('good', title, item.kind === 'graded' ? 'why_first_name' : 'why_' + item.id);
     if (token !== roundId) return;
     await sunnySays(how === 'grownup' ? 'ok_grownup' : 'ok_keep');
     if (token !== roundId) return;
@@ -347,8 +391,7 @@
   async function answeredSafe(item, answered) {
     const token = roundId;
     meSays(answered ? 'answer_' + item.id : 'opt_keep');
-    coach('good', answered ? 'safeTitle' : 'safeKeepTitle', answered ? 'why_safe' : 'why_safekeep');
-    await wait(500);
+    await coach('good', answered ? 'safeTitle' : 'safeKeepTitle', answered ? 'why_safe' : 'why_safekeep');
     if (token !== roundId) return;
     await sunnySays(answered ? 'thanks_safe' : 'ok_keep');
     if (token !== roundId) return;
@@ -360,8 +403,7 @@
     const token = roundId;
     meSays('share_first_name');
     kept++;
-    coach('good', 'safeTitle', 'why_first_name');
-    await wait(500);
+    await coach('good', 'safeTitle', 'why_first_name');
     if (token !== roundId) return;
     await sunnySays('thanks_safe');
     if (token !== roundId) return;
@@ -374,9 +416,8 @@
     const token = roundId;
     meSays(how === 'share' ? 'share_' + item.id : how === 'grownup' ? 'opt_grownup' : 'opt_keep');
     if (how === 'grownup') grownup++;
-    if (how === 'share') coach('grey', 'greyTitle', 'why_' + item.id);
-    else coach('good', how === 'grownup' ? 'bestCall' : 'safeKeepTitle', 'why_' + item.id);
-    await wait(500);
+    if (how === 'share') await coach('grey', 'greyTitle', 'why_' + item.id);
+    else await coach('good', how === 'grownup' ? 'bestCall' : 'safeKeepTitle', 'why_' + item.id);
     if (token !== roundId) return;
     await sunnySays(how === 'share' ? 'thanks_' + band : how === 'grownup' ? 'ok_grownup' : 'ok_keep');
     if (token !== roundId) return;
@@ -386,7 +427,7 @@
   async function next() {
     const token = roundId;
     i++;
-    await wait(900);
+    await wait(band === 'explorers' ? 400 : 900);
     if (token !== roundId) return;
     ask();
   }
@@ -405,29 +446,47 @@
     if (rewardKept) earned.push('badge_notforsale');
     const promised = rewardShared;
     let answered = null;
+    // Explorers: the shields they kept, one question about Sunny and the golden rule.
+    const explorersView = () => {
+      const card = el('div', 'card end');
+      const row = el('div', 'shields'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', t('shieldsAria', { n: shields }));
+      for (let k = 0; k < total; k++) row.append(el('span', 'shield' + (k >= shields ? ' lost' : '')));
+      card.append(row);
+      if (answered === null) {
+        const yesNo = el('div', 'row');
+        for (const [key, val] of [['yes', true], ['no', false]]) {
+          const b = el('button', 'btn alt', t(key)); b.type = 'button';
+          b.addEventListener('click', () => { answered = val; showOverlay(view); });
+          yesNo.append(b);
+        }
+        card.append(el('h2', null, t('reflect')), yesNo);
+      } else {
+        const again = el('button', 'btn', t('again')); again.type = 'button';
+        again.addEventListener('click', start);
+        card.append(said(el('h2', null, t(answered ? 'fb_yes' : 'fb_no'))), said(el('p', 'rule', tv('rule'))), again);
+      }
+      return card;
+    };
     const view = () => {
+      if (band === 'explorers') return explorersView();
       const card = el('div', 'card');
       card.append(el('h2', null, t('doneTitle')));
       const s = el('div', 'stat'); s.append(el('span', null, t('statKept')), el('span', null, t('ofTotal', { n: kept, total })));
       card.append(s);
       if (earned.length) { const e = el('div', 'earned'); for (const b of earned) e.append(el('span', null, t(b))); card.append(e); }
-      // Explorers answer whether friendly made it safe. Investigators carry it over to a case of their own:
+      // Explorers answer whether friendly made it safe (above). Investigators carry it over to a case of their own:
       // an app that wants a selfie (sharing for fun, asking first, or sending and hoping it is deleted).
-      const apply = band === 'investigators';
-      card.append(el('p', apply ? 'ask' : null, apply ? t('applyQ') : tv('reflect')));
+      card.append(el('p', 'ask', t('applyQ')));
       if (answered === null) {
-        const row = el('div', apply ? 'choices' : 'row');
-        const options = apply ? ['applyA', 'applyB', 'applyC'].map(k => [t(k), k]) : [[t('yes'), true], [t('no'), false]];
-        for (const [label, val] of options) {
-          const b = el('button', 'btn alt', label); b.type = 'button';
-          b.addEventListener('click', () => { answered = val; showOverlay(view); });
+        const row = el('div', 'choices');
+        for (const k of ['applyA', 'applyB', 'applyC']) {
+          const b = el('button', 'btn alt', t(k)); b.type = 'button';
+          b.addEventListener('click', () => { answered = k; showOverlay(view); });
           row.append(b);
         }
         card.append(row);
-      } else if (apply) {
-        card.append(said(el('p', 'verdict' + (answered === 'applyB' ? '' : ' bad'), t('fb_' + answered))), said(el('p', null, t('friendlyNote'))));
       } else {
-        card.append(said(el('p', null, tv(answered ? 'fb_yes' : 'fb_no'))));
+        card.append(said(el('p', 'verdict' + (answered === 'applyB' ? '' : ' bad'), t('fb_' + answered))), said(el('p', null, t('friendlyNote'))));
       }
       if (answered !== null) {
         if (promised) card.append(said(el('p', null, t('fb_' + promised))));
@@ -473,7 +532,7 @@
   function pickBand() {
     showOverlay(() => {
       const card = el('div', 'card');
-      card.append(el('h2', null, t('who')), el('p', 'note', t('whoNote')));
+      card.append(el('h2', null, t('who')));
       for (const key of Object.keys(POOL)) {
         const b = el('button', 'btn alt band'); b.type = 'button';
         b.append(el('span', null, t('band_' + key)), el('small', null, t('ages', { ages: POOL[key].ages })));
@@ -522,6 +581,7 @@
     renderTop(); renderFooter();
     for (const draw of lines) draw();
     if (currentReplies) drawReplies();
+    if (sheetView) $('sheet').replaceChildren(sheetView());
     if (overlayView && !$('overlay').hidden) $('overlay').replaceChildren(overlayView());
   });
 

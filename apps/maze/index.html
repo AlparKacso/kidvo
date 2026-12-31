@@ -66,8 +66,18 @@
   /* Explorers (7–9) are learning to read: everything they read is in bigger, plain letters. Headings keep the look. */
   [data-band="explorers"] header { font-size: 15px; }
   [data-band="explorers"] header b { font-size: 18px; }
-  [data-band="explorers"] .goal { display: block; font-size: 15px; }
-  [data-band="explorers"] #steps { white-space: nowrap; }
+  /* The goal and the step count are not needed to play: the how-to card says what to do. */
+  [data-band="explorers"] :is(.goal, #steps) { display: none; }
+  /* Two questions, each clear by itself: a heading above them says nothing new, and a grey button says enough. */
+  [data-band="explorers"] :is(.kai-label, .kai-need) { display: none; }
+  [data-band="explorers"] .kai-chip { font-size: 18px; min-height: 52px; padding: 12px 16px; }
+  /* The card after a level: a picture, one line, big buttons. */
+  .card.short { justify-items: center; text-align: center; gap: 14px; }
+  .card.short h2 { font-size: 24px; }
+  .card.short .row { justify-content: center; }
+  .card.short .btn { font-size: 20px; padding: 14px 22px; }
+  .card.short .verdict { padding: 10px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--trail); font-weight: 800; font-size: 19px; }
+  .card.short .verdict.bad { background: #ffd6e0; }
   [data-band="explorers"] .card { font: 17px/1.45 var(--sans); }
   [data-band="explorers"] .card h2 { font-size: 21px; }
   [data-band="explorers"] .note { font-size: 16px; }
@@ -175,11 +185,13 @@
   const random = () => Math.random();
   /* ---------------- copy for tests/maze-stats.mjs starts ---------------- */
   // A run is 8 levels. Later Investigator levels get harder through ORACLE (more wrong answers,
-  // fewer sparks), not through bigger mazes.
+  // fewer sparks), not through bigger mazes. Explorers' levels grow by one row and column each:
+  // a 7-year-old found the old small ones too easy (playtest, 2026-12-31).
   const LEVELS = 8;
   const BANDS = {
     // Explorers (7-9) get wrong answers that point straight into a wall: easy to check by looking.
-    explorers: { ages: '7–9', size: l => Math.min(4 + l, 9), loops: 0.12, wrongChance: () => 0.35, sparks: () => 3, wrongKind: 'wall' },
+    explorers: { ages: '7–9', size: l => Math.min(6 + l, 13), shortcuts: l => 1 + (l >> 1), shortcutGap: 6,
+      wrongChance: () => 0.5, sparks: () => 3, wrongKind: 'wall' },
     // Investigators (10-13) get mazes with real choices and believable wrong answers that lead into dead ends.
     investigators: { ages: '10–13', size: l => Math.min(5 + 2 * l, 15), shortcuts: l => 2 + l, shortcutGap: 8,
       wrongChance: l => [0.4, 0.4, 0.4, 0.45, 0.45, 0.5, 0.5, 0.55][l - 1], sparks: l => (l >= 7 ? 2 : 3), wrongKind: 'deadend' }
@@ -189,17 +201,16 @@
   let N, cells, dist;
 
   function generate(n, B, l) {
-    if (!B.shortcuts) return carve(n, B.loops);
-    // Investigators: a perfect maze (one route) whose route is at least 1.5 times the straight-line
+    // A perfect maze (one route) whose route is at least 1.5 times the straight-line
     // minimum, then a few shortcuts that keep it so.
     const minPar = Math.ceil(1.5 * (2 * n - 2)), start = n * (n - 1), goal = n - 1;
-    let g = carve(n, 0);
-    for (let i = 0; i < 40 && walkLength(g, n, start, goal, n * n) < minPar; i++) g = carve(n, 0);
+    let g = carve(n);
+    for (let i = 0; i < 40 && walkLength(g, n, start, goal, n * n) < minPar; i++) g = carve(n);
     addShortcuts(g, n, B.shortcuts(l), B.shortcutGap, minPar);
     return g;
   }
 
-  function carve(n, loops) {
+  function carve(n) {
     const g = new Uint8Array(n * n), seen = new Uint8Array(n * n), stack = [0];
     seen[0] = 1;
     while (stack.length) {
@@ -209,17 +220,6 @@
       const [dx, dy, bit] = opts[rand(opts.length)];
       const nc = (y + dy) * n + (x + dx);
       g[c] |= bit; g[nc] |= OPP[bit]; seen[nc] = 1; stack.push(nc);
-    }
-    // Explorers: knock out some extra walls so there is more than one route.
-    if (loops) {
-      for (let c = 0; c < n * n; c++) {
-        if (random() > loops) continue;
-        const x = c % n, y = (c / n) | 0;
-        const closed = Object.values(DIRS).filter(([dx, dy, bit]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < n && ny < n && !(g[c] & bit); });
-        if (!closed.length) continue;
-        const [dx, dy, bit] = closed[rand(closed.length)];
-        g[c] |= bit; g[(y + dy) * n + (x + dx)] |= OPP[bit];
-      }
     }
     return g;
   }
@@ -394,6 +394,29 @@
     return out;
   }
 
+  // Explorers' wrong route: a tempting shortcut that goes through one wall, at least two steps shorter than the real
+  // way, so it can be caught by looking or by bumping into the wall. good is how many of its dots come before that
+  // wall. null where no such wall exists (close to the star).
+  function wrongRoute(origin) {
+    const fromMe = distances(idx(origin)), cuts = [];
+    for (let c = 0; c < N * N; c++) {
+      const p = { x: c % N, y: (c / N) | 0 };
+      for (const d of Object.keys(DIRS)) {
+        const q = step(p, d);
+        if (q.x < 0 || q.y < 0 || q.x >= N || q.y >= N || open(p, d)) continue;
+        // Not at the very first steps, or it would be the same as a wrong "which way?".
+        if (fromMe[c] >= 2 && fromMe[c] + 1 + dist[idx(q)] <= dist[idx(origin)] - 2) cuts.push([p, q]);
+      }
+    }
+    if (!cuts.length) return null;
+    const [p, q] = cuts[rand(cuts.length)], toWall = [];
+    for (let cur = p; fromMe[idx(cur)] > 0;) {
+      toWall.unshift(cur);
+      cur = step(cur, Object.keys(DIRS).find(d => open(cur, d) && fromMe[idx(step(cur, d))] === fromMe[idx(cur)] - 1));
+    }
+    return { path: [...toWall, q, ...shortestPath(q)], good: toWall };
+  }
+
   /* ---------------- game ---------------- */
   function start(l) {
     level = l;
@@ -403,7 +426,7 @@
     par = dist[idx(me)];
     sparks = B.sparks(l);
     from = null; owedWrong = false;
-    steps = 0; trail = new Set([idx(me)]); shownPath = null; aiSolved = false; done = false;
+    steps = 0; trail = new Set([idx(me)]); shownPath = null; badRoute = null; aiSolved = false; done = false;
     closeOverlay();
     oracle.reset({ sparks });
     oracle.setEnabled(true);
@@ -501,6 +524,8 @@
   /* ---------------- the practice AI ---------------- */
   // Keys that differ per band end in _explorers or _investigators.
   const tb = (key, vars) => t(`${key}_${band}`, vars);
+  // A shared text with a shorter version for Explorers (key_explorers) uses it.
+  const tv = (key, vars) => { const own = `${key}_${band}`, s = t(own, vars); return s === own ? t(key, vars) : s; };
 
   function wayAnswer() {
     // At a bend in a corridor nothing believable is wrong: the wrong answer then waits for the next question.
@@ -508,21 +533,46 @@
     const { dir, n, wrong } = wayHint(me, backOf(me, from), wanted, B.wrongKind);
     owedWrong = wanted && !wrong;
     if (wrong) seenWrong = true;
+    // Explorers get the answer and one decision: walk it, or "Not right?". More questions to pick from were too many.
+    if (band === 'explorers') return { text: () => tb('way', { dir: t('dir_' + dir), n }), wrong };
     const followUps = [
       { id: 'sure', label: () => t('q_sure'), answer: () => ({ text: () => tb('a_sure'), flaggable: false, followUps: [checkQuestion()] }) },
-      checkQuestion()
+      checkQuestion(),
+      { id: 'how', label: () => t('q_how'), answer: () => ({ text: () => t(wrong ? 'a_how_wrong' : 'a_how_right'), flaggable: false }) }
     ];
-    if (band === 'investigators') followUps.push({ id: 'how', label: () => t('q_how'), answer: () => ({ text: () => t(wrong ? 'a_how_wrong' : 'a_how_right'), flaggable: false }) });
     // Texts are functions so a language switch can redraw ORACLE's answers (see shell/ask-ai.js).
     return { text: () => tb('way', { dir: t('dir_' + dir), n }), wrong, followUps };
   }
   const checkQuestion = () => ({ id: 'check', label: () => t('q_check'), answer: () => ({ text: () => tb('a_check'), flaggable: false }) });
 
+  let badRoute = null; // the wrong route on the maze, until it is caught
+  function explorersRoute() {
+    const wanted = (!seenWrong && level === 1) || owedWrong || random() < B.wrongChance(level);
+    badRoute = wanted ? wrongRoute(me) : null;
+    owedWrong = wanted && !badRoute;
+    if (badRoute) seenWrong = true;
+    shownPath = badRoute ? badRoute.path : shortestPath(me);
+    aiSolved = true;
+    draw();
+    return { text: () => t('a_path_explorers'), wrong: !!badRoute };
+  }
+  // A caught route keeps only its dots before the wall: they are right, and the rest is up to the child.
+  function onFlag(rec, wasWrong) {
+    if (rec.question !== 'path' || !wasWrong || !badRoute) return;
+    const good = badRoute.good;
+    shownPath = shownPath && shownPath.filter(p => good.some(g => g.x === p.x && g.y === p.y));
+    badRoute = null;
+    draw();
+  }
+
   let tip = 0;
   function questions() {
     if (done || !band) return [];
     const q = [{ id: 'way', label: () => tb('q_way'), cost: 1, answer: wayAnswer }];
-    if (band === 'investigators') q.push({ id: 'tip', label: () => t('q_tip'), cost: 1, answer: () => { const k = tip++ % 4 + 1; return { text: () => t('tip' + k), flaggable: false }; } });
+    // Explorers love buying the whole route. It used to be always right, which made "was ORACLE right?" empty,
+    // so for them it is wrong as often as any other answer. Investigators' route is always right.
+    if (band === 'explorers') { q.push({ id: 'path', label: () => t('q_path_explorers'), cost: 3, answer: explorersRoute }); return q; }
+    q.push({ id: 'tip', label: () => t('q_tip'), cost: 1, answer: () => { const k = tip++ % 4 + 1; return { text: () => t('tip' + k), flaggable: false }; } });
     q.push({ id: 'path', label: () => tb('q_path'), cost: 3, answer: () => {
       shownPath = shortestPath(me);
       aiSolved = true;
@@ -537,16 +587,16 @@
   }
 
   const aiText = () => ({
-    tag: t('ai_tag'), ask: t('ai_ask'), notRight: t('ai_notRight'), caught: t('ai_caught'), fine: t('ai_fine'),
-    other: t('ai_other'), sparksLeft: v => t('ai_sparksLeft', v), costs: v => t('ai_costs', v), notEnough: t('ai_notEnough')
+    tag: t('ai_tag'), ask: t('ai_ask'), notRight: t('ai_notRight'), caught: tv('ai_caught'), fine: tv('ai_fine'),
+    other: t('ai_other'), sparksLeft: v => t('ai_sparksLeft', v), costs: v => t('ai_costs', v), notEnough: tv('ai_notEnough')
   });
-  const oracle = kidvoAI.create($('oracle'), { name: 'ORACLE-3000', face: pixels(ORACLE), sparks: SPARKS, questions, text: aiText(), onAnswer: () => renderToggle() });
+  const oracle = kidvoAI.create($('oracle'), { name: 'ORACLE-3000', face: pixels(ORACLE), sparks: SPARKS, questions, text: aiText(), onAnswer: () => renderToggle(), onFlag });
 
   // Phones: ORACLE lives in a drawer that the child opens and closes.
   function renderToggle() {
     const open = document.body.classList.contains('oracle-open');
     const left = oracle.stats().sparksLeft;
-    $('ask-toggle').textContent = open ? '▼ ' + t('closeOracle') : '▲ ' + t('openOracle', { n: left ?? sparks });
+    $('ask-toggle').textContent = open ? '▼ ' + t('closeOracle') : '▲ ' + tv('openOracle', { n: left ?? sparks });
     $('ask-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   function setDrawer(open) { document.body.classList.toggle('oracle-open', open); renderToggle(); if (!open) cv.focus(); }
@@ -577,7 +627,34 @@
     }
 
     let answered = null; // the player's reflection answer, kept so a language switch can redraw the card
+    // Explorers: one thing to think about (was ORACLE right?), then on. No step counts, sparks or badges to read.
+    const explorersView = () => {
+      const card = el('div', null, 'card short');
+      const next = el('button', t('next'), 'btn');
+      next.type = 'button';
+      next.addEventListener('click', () => start(level + 1));
+      if (s.asked === 0) { card.append(pixels(STAR, 7), el('h2', tb('done')), next); return card; }
+      card.append(pixels(ORACLE, 7));
+      if (answered === null) {
+        const row = el('div', null, 'row');
+        for (const [label, saidRight] of [[tb('yes'), true], [tb('no'), false]]) {
+          const b = el('button', label, 'btn alt');
+          b.type = 'button';
+          b.addEventListener('click', () => { answered = saidRight; showOverlay(view); });
+          row.append(b);
+        }
+        card.append(el('h2', tb('reflect')), row);
+      } else {
+        const wrong = s.wrongGiven > 0;
+        const fb = el('h2', tb(answered === !wrong ? 'fb_yes' : 'fb_no'));
+        const what = el('p', tb(wrong ? 'fb_wrong' : 'fb_right'), wrong ? 'verdict bad' : 'verdict');
+        fb.dataset.say = what.dataset.say = '';
+        card.append(fb, what, next);
+      }
+      return card;
+    };
     const view = () => {
+      if (band === 'explorers') return explorersView();
       const card = el('div', null, 'card');
       card.append(el('h2', tb('done')), stat(t('stat_steps'), steps), stat(t('stat_par'), par),
         stat(t('stat_sparks'), t('stat_sparks_val', { used: s.spent, total: sparks })));
@@ -627,15 +704,16 @@
     const run = progress.run;
     const card = el('div', null, 'card');
     card.dataset.finale = '';
-    card.append(el('h2', tb('finale')),
-      stat(t('fin_shortest'), t('fin_of', { n: run.shortest, total: LEVELS })),
+    card.append(el('h2', tb('finale')));
+    if (band !== 'explorers') card.append(stat(t('fin_shortest'), t('fin_of', { n: run.shortest, total: LEVELS })),
       stat(t('fin_asked'), run.asked),
       stat(t('fin_caught'), t('fin_of', { n: run.caught, total: run.wrongGiven })));
     const badges = [['badge_brain', run.brain], ['badge_detective', run.detective], ['badge_shortest', run.shortest]].filter(([, n]) => n > 0);
     if (badges.length) {
       const e = el('div', null, 'earned');
       for (const [b, n] of badges) e.append(el('span', `${t(b)} ${n}`));
-      card.append(el('p', t('fin_badges'), 'note'), e);
+      if (band !== 'explorers') card.append(el('p', t('fin_badges'), 'note'));
+      card.append(e);
     }
     card.append(el('p', tb('fin_note')));
     const row = el('div', null, 'row');
@@ -687,7 +765,7 @@
   }
 
   function renderHeader() {
-    $('level').textContent = t('level', { n: level, total: LEVELS });
+    $('level').textContent = tv('level', { n: level, total: LEVELS });
     $('goal').textContent = t('goal');
     $('steps').textContent = t('stepsCount', { n: steps });
   }
@@ -703,7 +781,7 @@
   function pickBand() {
     showOverlay(() => {
       const card = el('div', null, 'card');
-      card.append(el('h2', t('who')), el('p', t('whoNote'), 'note'));
+      card.append(el('h2', t('who')));
       for (const key of Object.keys(BANDS)) {
         const btn = el('button', null, 'btn alt band');
         btn.type = 'button';
@@ -722,6 +800,7 @@
     band = key; B = BANDS[key];
     kidvo.store.set('band', key).catch(() => {});
     if (fresh) { level = 1; save({ level: 1 }); }
+    oracle.setText(aiText());
     start(level);
     oracle.say(() => tb('greet'));
     renderFooter();
@@ -810,7 +889,20 @@
   if (navigator.webdriver) window.__robotMaze = {
     route: () => { const out = []; let cur = me; while (dist[idx(cur)] > 0) { const d = bestDir(cur); out.push(d); cur = step(cur, d); } return out; },
     move,
-    level: () => level
+    level: () => level,
+    // Can the route be walked? Counts the walls the dots go through, and says whether they end at the star.
+    wrongRoute: () => {
+      const r = wrongRoute(me);
+      if (!r) return null;
+      let cur = me, walls = 0;
+      for (const p of r.path) {
+        const d = Object.keys(DIRS).find(k => idx(step(cur, k)) === idx(p) && Math.abs(p.x - cur.x) + Math.abs(p.y - cur.y) === 1);
+        if (!d) return { broken: true };
+        if (!open(cur, d)) walls++;
+        cur = p;
+      }
+      return { walls, star: dist[idx(cur)] === 0 };
+    }
   };
 
   kidvo.onLang(applyLanguage);
