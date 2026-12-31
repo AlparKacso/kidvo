@@ -18,6 +18,7 @@
  *   kidvo.onBand(fn)           fn(band) now and whenever it changes (a child may change it in another game)
  *   kidvo.setBand(band)        the child chose in your game: the desktop remembers it and every game hears it.
  *                              Your page's <html> carries data-band="explorers" or "investigators" for your CSS.
+ *                              Explorers read every text in capitals (the SDK does it): leave room for wider words.
  *   kidvo.sprite(rows, opts)   pixel art without image files. rows are strings, one letter per pixel, "." for empty:
  *                              K ink, W white, R coral, Y yellow, and your own in opts.colors ({ G: '#7be0c3' }).
  *                              Returns an inline <svg>; opts.scale: 3 makes every pixel 3px (without it your CSS
@@ -91,6 +92,15 @@
   }
   setBand(new URLSearchParams(location.search).get('band'));
 
+  /* ---------- capital letters for Explorers ---------- */
+  // Children of 7 read printed capitals first; lowercase comes later (playtest, 2026-12-31). So every text in every
+  // game is in capitals for Explorers, and while nobody has said who is playing (the age picker). Buttons need
+  // their own rule, because browsers do not let them inherit it. Read aloud uses the normal letters (.kidvo-plain).
+  const caps = document.createElement('style');
+  caps.textContent = 'html:not([data-band="investigators"]) :is(body, button, select, input) { text-transform: uppercase; }' +
+    ' html.kidvo-plain :is(body, body *) { text-transform: none !important; }';
+  document.head.append(caps);
+
   /* ---------- pixel art ---------- */
   // The same row strings as Vo's sprites (apps/pet/sprites.js), drawn as one <path> per colour.
   const PIXELS = { K: '#191833', W: '#ffffff', R: '#ff6b5b', Y: '#ffd23f' };
@@ -137,7 +147,11 @@
       // Each line on screen (a heading, a button, a row) becomes a sentence, so the voice pauses between them;
       // a line that starts with a number is the value of the label before it ("Your steps 12", not "Your steps. 12.").
       const lines = [];
-      for (const raw of what.innerText.split('\n')) {
+      // innerText gives the letters on screen, and a voice may spell out a word in capitals.
+      document.documentElement.classList.add('kidvo-plain');
+      const shown = what.innerText;
+      document.documentElement.classList.remove('kidvo-plain');
+      for (const raw of shown.split('\n')) {
         const line = raw.trim();
         if (!line) continue;
         if (/^\d/.test(line) && lines.length) lines[lines.length - 1] += ' ' + line; else lines.push(line);

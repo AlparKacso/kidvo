@@ -747,3 +747,7 @@ body[data-view="play"] .win-btns [data-act="max"] { display: none; }
 @media (max-width: 700px), (max-height: 500px), (pointer: coarse) and (max-width: 1100px) {
   .win, body[data-view="play"] .win { border-radius: 0; }
 }
+
+/* Explorers (7–9) read printed capitals first, as inside the games (shell/sdk.js): the cards they pick a game from,
+   the tips and the game's title bar. Texts for grown-ups keep their normal letters. */
+body[data-band="explorers"] :is(.card-name, .card-desc, .card-play, .guide, .win-title) { text-transform: uppercase; }

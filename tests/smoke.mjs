@@ -646,6 +646,67 @@ async function run(name) {
       if (await f.evaluate(() => !!document.querySelector('#overlay .howto'))) throw new Error('the how-to card came back');
       await close();
     });
+    // Explorers (7–9) read printed capitals and as few words as possible (playtest with a 7-year-old, 2026-12-31).
+    if (label === 'phone') await step('an Explorer reads capitals, one question at a time', async () => {
+      const openGame = async id => {
+        await phone.evaluate(id => window.kidvoShell.openApp(id), id);
+        await phone.waitForTimeout(700);
+        const f = appFrame(phone, id);
+        if (!f) throw new Error(`${id} did not load`);
+        await handshake(f);
+        return f;
+      };
+      const close = () => phone.evaluate(() => document.querySelectorAll('.win').forEach(w => w.querySelector('[data-act="close"]').click()));
+      const go = f => f.evaluate(() => document.querySelector('#overlay .howto') && document.querySelector('#overlay .btn').click());
+
+      // Robot Maze: no route for sale, and a card after the level that asks only whether ORACLE was right.
+      let f = await openGame('maze');
+      await go(f);
+      const body = await f.evaluate(() => ({ body: getComputedStyle(document.body).textTransform, button: getComputedStyle(document.querySelector('.kai-chip')).textTransform, chips: document.querySelectorAll('.kai-chip').length }));
+      if (body.body !== 'uppercase' || body.button !== 'uppercase') throw new Error(`Robot Maze is not in capitals: ${JSON.stringify(body)}`);
+      if (body.chips !== 1) throw new Error(`ORACLE offers ${body.chips} questions, not one`);
+      await f.evaluate(() => document.querySelector('.kai-chip').click());
+      await f.waitForSelector('.kai-flag', { state: 'attached', timeout: 5000 });
+      const card = await f.evaluate(() => {
+        for (const d of window.__robotMaze.route()) window.__robotMaze.move(d);
+        const c = document.querySelector('#overlay .card');
+        const out = { buttons: c.querySelectorAll('.btn').length, stats: c.querySelectorAll('.stat').length };
+        c.querySelectorAll('.btn')[1].click(); // "No, it was wrong": the first answer on level 1 always is
+        out.bad = !!document.querySelector('#overlay .verdict.bad');
+        return out;
+      });
+      if (card.buttons !== 2 || card.stats || !card.bad) throw new Error(`the card after a level: ${JSON.stringify(card)}`);
+      await close();
+
+      // Confident Nonsense: the question stands right above its answer and its buttons; the library opens as a book.
+      f = await openGame('nonsense');
+      await go(f);
+      await f.waitForSelector('.calls', { timeout: 5000 });
+      const quiz = await f.evaluate(() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        const out = { gap: box('.calls').top - box('.big-q').bottom, seen: box('.big-q').top >= box('#stage').top };
+        document.querySelector('.check').click();
+        out.book = !!document.querySelector('#overlay .book .fact');
+        document.querySelector('.book .btn').click();
+        document.querySelector('.btn.made').click();
+        out.verdict = !!document.querySelector('.one .verdict');
+        return out;
+      });
+      if (!quiz.seen || quiz.gap > 200 || !quiz.book || !quiz.verdict) throw new Error(`the quiz screen: ${JSON.stringify(quiz)}`);
+      await close();
+
+      // Secret Keeper: Vo's word on a choice is a card that waits for a tap, and then the chat goes on.
+      f = await openGame('secret-keeper');
+      await go(f);
+      await f.waitForSelector('.reply', { timeout: 5000 });
+      await f.evaluate(() => document.querySelector('.reply').click());
+      await f.waitForSelector('#sheet .sheet', { timeout: 2000 });
+      await phone.waitForTimeout(900);
+      if (await f.evaluate(() => window.__secretKeeper.state().i) !== 0) throw new Error('the chat went on before the child tapped "next"');
+      await f.evaluate(() => document.querySelector('#sheet .btn').click());
+      await f.waitForFunction(() => window.__secretKeeper.state().i === 1 && document.getElementById('sheet').hidden, null, { timeout: 4000 });
+      await close();
+    });
     // Explorers have not learned percentages yet: SORT-1 says it is "very sure" instead.
     if (label === 'phone') await step("an Explorer's SORT-1 gives no percentage", async () => {
       await phone.evaluate(() => window.kidvoShell.openApp('sorter'));
