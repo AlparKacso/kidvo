@@ -659,13 +659,15 @@ async function run(name) {
       const close = () => phone.evaluate(() => document.querySelectorAll('.win').forEach(w => w.querySelector('[data-act="close"]').click()));
       const go = f => f.evaluate(() => document.querySelector('#overlay .howto') && document.querySelector('#overlay .btn').click());
 
-      // Robot Maze: no route for sale, and a card after the level that asks only whether ORACLE was right.
+      // Robot Maze: two questions, a wrong route that goes through one wall, and a card after the level that asks only whether ORACLE was right.
       let f = await openGame('maze');
       await go(f);
       const body = await f.evaluate(() => ({ body: getComputedStyle(document.body).textTransform, button: getComputedStyle(document.querySelector('.kai-chip')).textTransform, chips: document.querySelectorAll('.kai-chip').length }));
       if (body.body !== 'uppercase' || body.button !== 'uppercase') throw new Error(`Robot Maze is not in capitals: ${JSON.stringify(body)}`);
-      if (body.chips !== 1) throw new Error(`ORACLE offers ${body.chips} questions, not one`);
-      await f.evaluate(() => document.querySelector('.kai-chip').click());
+      if (body.chips !== 2) throw new Error(`ORACLE offers ${body.chips} questions, not two`);
+      const route = await f.evaluate(() => window.__robotMaze.wrongRoute());
+      if (!route || route.walls !== 1 || !route.star) throw new Error(`the wrong route: ${JSON.stringify(route)}`);
+      await f.evaluate(() => document.querySelectorAll('.kai-chip')[1].click());
       await f.waitForSelector('.kai-flag', { state: 'attached', timeout: 5000 });
       const card = await f.evaluate(() => {
         for (const d of window.__robotMaze.route()) window.__robotMaze.move(d);

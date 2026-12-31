@@ -41,7 +41,9 @@ kidvoStrings('en', {
   tip2: 'Tip: short corridors that end in a wall are dead ends. Skip them.',
   tip3: 'Tip: when there are two routes, count the steps on each before you move.',
   tip4: 'Tip: do not just trust me. Check my answers against the maze first.',
+  q_path_explorers: 'Show me the way!',
   q_path_investigators: 'Show me the whole route',
+  a_path_explorers: 'Follow the dots!',
   a_path_investigators_one: 'Follow the orange dots: {n} step from where you are.',
   a_path_investigators_other: 'Follow the orange dots: {n} steps from where you are.',
   q_alone_investigators: 'Should I have tried first?',
@@ -113,5 +115,5 @@ kidvoStrings('en', {
   ai_costs_one: 'costs {n} spark',
   ai_costs_other: 'costs {n} sparks',
   ai_notEnough: 'Not enough sparks left',
-  ai_notEnough_explorers: 'All used'
+  ai_notEnough_explorers: 'Too few sparks'
 });

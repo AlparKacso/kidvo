@@ -45,7 +45,9 @@ kidvoStrings('ro', {
   tip2: 'Indiciu: coridoarele scurte care se termină cu un perete sunt fundături. Ocolește-le.',
   tip3: 'Indiciu: când sunt două drumuri, numără pașii pe fiecare înainte să pornești.',
   tip4: 'Indiciu: nu mă crede pe cuvânt. Verifică mai întâi răspunsurile mele pe labirint.',
+  q_path_explorers: 'Arată-mi drumul!',
   q_path_investigators: 'Arată-mi tot drumul',
+  a_path_explorers: 'Urmărește punctele!',
   a_path_investigators_one: 'Urmărește punctele portocalii: {n} pas de unde ești.',
   a_path_investigators_few: 'Urmărește punctele portocalii: {n} pași de unde ești.',
   a_path_investigators_other: 'Urmărește punctele portocalii: {n} de pași de unde ești.',
@@ -123,5 +125,5 @@ kidvoStrings('ro', {
   ai_costs_few: 'costă {n} scântei',
   ai_costs_other: 'costă {n} de scântei',
   ai_notEnough: 'Nu mai ai destule scântei',
-  ai_notEnough_explorers: 'S-au terminat'
+  ai_notEnough_explorers: 'Prea puține scântei'
 });

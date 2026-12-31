@@ -41,7 +41,9 @@ kidvoStrings('hu', {
   tip2: 'Tipp: a fallal végződő rövid folyosók zsákutcák. Hagyd ki őket.',
   tip3: 'Tipp: ha két út van, mielőtt elindulsz, számold meg mindkettőn a lépéseket.',
   tip4: 'Tipp: ne csak higgy nekem. Előbb vesd össze a válaszaimat a labirintussal.',
+  q_path_explorers: 'Mutasd az utat!',
   q_path_investigators: 'Mutasd meg az egész utat',
+  a_path_explorers: 'Kövesd a pöttyöket!',
   a_path_investigators_one: 'Kövesd a narancssárga pöttyöket: innen {n} lépés.',
   a_path_investigators_other: 'Kövesd a narancssárga pöttyöket: innen {n} lépés.',
   q_alone_investigators: 'Előbb egyedül kellett volna próbálnom?',
@@ -113,5 +115,5 @@ kidvoStrings('hu', {
   ai_costs_one: '{n} szikrába kerül',
   ai_costs_other: '{n} szikrába kerül',
   ai_notEnough: 'Nincs elég szikrád',
-  ai_notEnough_explorers: 'Elfogyott'
+  ai_notEnough_explorers: 'Kevés a szikrád'
 });

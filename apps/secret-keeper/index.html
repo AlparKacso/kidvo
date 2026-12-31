@@ -93,10 +93,10 @@
   [data-band="explorers"] .stat { font: 600 16px var(--sans); }
   [data-band="explorers"] .btn { font: 800 16px/1.2 var(--sans); }
   [data-band="explorers"] .earned span { font: 800 14px/1 var(--sans); }
-  /* Explorers: what Vo says about their choice comes up as a card over the reply buttons, where the finger just was,
+  /* Explorers: what Vo says about their choice comes up as a card in the middle of the screen
      and waits for "next". In the chat it read as one more line of talk (playtest, 2026-12-31). The chat stays in view. */
-  .sheet-wrap { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: rgba(25, 24, 51, .16); }
-  .sheet { width: min(100%, 480px); max-height: 100%; overflow-y: auto; display: grid; grid-template-columns: 76px 1fr; gap: 12px 14px; align-items: center; padding: 16px;
+  .sheet-wrap { position: absolute; inset: 0; z-index: 4; display: flex; padding: 12px; background: rgba(25, 24, 51, .28); }
+  .sheet { margin: auto; width: min(100%, 480px); max-height: 100%; overflow-y: auto; display: grid; grid-template-columns: 76px 1fr; gap: 12px 14px; align-items: center; padding: 16px;
            background: var(--good); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); animation: up .35s cubic-bezier(.2, 1.4, .4, 1); }
   .sheet.bad { background: var(--bad); }
   .sheet.grey { background: var(--sun); }
@@ -105,7 +105,7 @@
   .sheet b .shield { flex: none; }
   .sheet p { margin: 6px 0 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
   .sheet .btn { grid-column: 1 / -1; text-align: center; font-size: 20px; min-height: 56px; }
-  @keyframes up { from { transform: translateY(60%); opacity: 0; } }
+  @keyframes up { from { transform: translateY(40px) scale(.9); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
   [data-band="explorers"] .reply { text-align: center; font-size: 18px; font-weight: 800; }
   [data-band="explorers"] .card:not(:has(.band)) .btn { text-align: center; }

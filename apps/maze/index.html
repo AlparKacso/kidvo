@@ -68,8 +68,8 @@
   [data-band="explorers"] header b { font-size: 18px; }
   /* The goal and the step count are not needed to play: the how-to card says what to do. */
   [data-band="explorers"] :is(.goal, #steps) { display: none; }
-  /* One question at a time, so its heading in ORACLE's panel says nothing new. */
-  [data-band="explorers"] .kai-label { display: none; }
+  /* Two questions, each clear by itself: a heading above them says nothing new, and a grey button says enough. */
+  [data-band="explorers"] :is(.kai-label, .kai-need) { display: none; }
   [data-band="explorers"] .kai-chip { font-size: 18px; min-height: 52px; padding: 12px 16px; }
   /* The card after a level: a picture, one line, big buttons. */
   .card.short { justify-items: center; text-align: center; gap: 14px; }
@@ -394,6 +394,29 @@
     return out;
   }
 
+  // Explorers' wrong route: a tempting shortcut that goes through one wall, at least two steps shorter than the real
+  // way, so it can be caught by looking or by bumping into the wall. good is how many of its dots come before that
+  // wall. null where no such wall exists (close to the star).
+  function wrongRoute(origin) {
+    const fromMe = distances(idx(origin)), cuts = [];
+    for (let c = 0; c < N * N; c++) {
+      const p = { x: c % N, y: (c / N) | 0 };
+      for (const d of Object.keys(DIRS)) {
+        const q = step(p, d);
+        if (q.x < 0 || q.y < 0 || q.x >= N || q.y >= N || open(p, d)) continue;
+        // Not at the very first steps, or it would be the same as a wrong "which way?".
+        if (fromMe[c] >= 2 && fromMe[c] + 1 + dist[idx(q)] <= dist[idx(origin)] - 2) cuts.push([p, q]);
+      }
+    }
+    if (!cuts.length) return null;
+    const [p, q] = cuts[rand(cuts.length)], toWall = [];
+    for (let cur = p; fromMe[idx(cur)] > 0;) {
+      toWall.unshift(cur);
+      cur = step(cur, Object.keys(DIRS).find(d => open(cur, d) && fromMe[idx(step(cur, d))] === fromMe[idx(cur)] - 1));
+    }
+    return { path: [...toWall, q, ...shortestPath(q)], good: toWall };
+  }
+
   /* ---------------- game ---------------- */
   function start(l) {
     level = l;
@@ -403,7 +426,7 @@
     par = dist[idx(me)];
     sparks = B.sparks(l);
     from = null; owedWrong = false;
-    steps = 0; trail = new Set([idx(me)]); shownPath = null; aiSolved = false; done = false;
+    steps = 0; trail = new Set([idx(me)]); shownPath = null; badRoute = null; aiSolved = false; done = false;
     closeOverlay();
     oracle.reset({ sparks });
     oracle.setEnabled(true);
@@ -522,12 +545,33 @@
   }
   const checkQuestion = () => ({ id: 'check', label: () => t('q_check'), answer: () => ({ text: () => tb('a_check'), flaggable: false }) });
 
+  let badRoute = null; // the wrong route on the maze, until it is caught
+  function explorersRoute() {
+    const wanted = (!seenWrong && level === 1) || owedWrong || random() < B.wrongChance(level);
+    badRoute = wanted ? wrongRoute(me) : null;
+    owedWrong = wanted && !badRoute;
+    if (badRoute) seenWrong = true;
+    shownPath = badRoute ? badRoute.path : shortestPath(me);
+    aiSolved = true;
+    draw();
+    return { text: () => t('a_path_explorers'), wrong: !!badRoute };
+  }
+  // A caught route keeps only its dots before the wall: they are right, and the rest is up to the child.
+  function onFlag(rec, wasWrong) {
+    if (rec.question !== 'path' || !wasWrong || !badRoute) return;
+    const good = badRoute.good;
+    shownPath = shownPath && shownPath.filter(p => good.some(g => g.x === p.x && g.y === p.y));
+    badRoute = null;
+    draw();
+  }
+
   let tip = 0;
   function questions() {
     if (done || !band) return [];
     const q = [{ id: 'way', label: () => tb('q_way'), cost: 1, answer: wayAnswer }];
-    // Only Investigators can buy the whole route: it is always right, so for Explorers it made "was ORACLE right?" empty.
-    if (band === 'explorers') return q;
+    // Explorers love buying the whole route. It used to be always right, which made "was ORACLE right?" empty,
+    // so for them it is wrong as often as any other answer. Investigators' route is always right.
+    if (band === 'explorers') { q.push({ id: 'path', label: () => t('q_path_explorers'), cost: 3, answer: explorersRoute }); return q; }
     q.push({ id: 'tip', label: () => t('q_tip'), cost: 1, answer: () => { const k = tip++ % 4 + 1; return { text: () => t('tip' + k), flaggable: false }; } });
     q.push({ id: 'path', label: () => tb('q_path'), cost: 3, answer: () => {
       shownPath = shortestPath(me);
@@ -546,7 +590,7 @@
     tag: t('ai_tag'), ask: t('ai_ask'), notRight: t('ai_notRight'), caught: tv('ai_caught'), fine: tv('ai_fine'),
     other: t('ai_other'), sparksLeft: v => t('ai_sparksLeft', v), costs: v => t('ai_costs', v), notEnough: tv('ai_notEnough')
   });
-  const oracle = kidvoAI.create($('oracle'), { name: 'ORACLE-3000', face: pixels(ORACLE), sparks: SPARKS, questions, text: aiText(), onAnswer: () => renderToggle() });
+  const oracle = kidvoAI.create($('oracle'), { name: 'ORACLE-3000', face: pixels(ORACLE), sparks: SPARKS, questions, text: aiText(), onAnswer: () => renderToggle(), onFlag });
 
   // Phones: ORACLE lives in a drawer that the child opens and closes.
   function renderToggle() {
@@ -845,7 +889,20 @@
   if (navigator.webdriver) window.__robotMaze = {
     route: () => { const out = []; let cur = me; while (dist[idx(cur)] > 0) { const d = bestDir(cur); out.push(d); cur = step(cur, d); } return out; },
     move,
-    level: () => level
+    level: () => level,
+    // Can the route be walked? Counts the walls the dots go through, and says whether they end at the star.
+    wrongRoute: () => {
+      const r = wrongRoute(me);
+      if (!r) return null;
+      let cur = me, walls = 0;
+      for (const p of r.path) {
+        const d = Object.keys(DIRS).find(k => idx(step(cur, k)) === idx(p) && Math.abs(p.x - cur.x) + Math.abs(p.y - cur.y) === 1);
+        if (!d) return { broken: true };
+        if (!open(cur, d)) walls++;
+        cur = p;
+      }
+      return { walls, star: dist[idx(cur)] === 0 };
+    }
   };
 
   kidvo.onLang(applyLanguage);
