@@ -457,7 +457,8 @@ body[data-view="play"] #play { overflow-x: hidden; overflow-y: auto; overscroll-
 /* A game is on the stage: the page behind it dims (Vo does not), and a click there goes back to the games. */
 #desktop.staged #page, #desktop.staged #sky { filter: brightness(.6) saturate(.7); }
 /* The space above the first row is room for Vo to stand on a card with his speech bubble over him: his
-   tallest ride (98px) and the bubble (40px). Where it is less (phones, short screens), the bubble goes beside him. */
+   rides (up to 131px on a laptop, apps/pet) and the bubble (40px). Where that is too little (his tallest rides,
+   phones, short screens), the bubble goes beside him. */
 .play-in { max-width: 1240px; margin: 0 auto; padding: 144px 24px 150px; }
 
 /* One grid of tiles: the motto (two columns wide), the games, and two guide tiles between them. */
