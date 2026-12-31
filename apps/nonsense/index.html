@@ -90,6 +90,16 @@
   @media (max-height: 480px) { .bot { padding: 6px 10px; } .face { width: 24px; height: 24px; } .bot-tag { display: none; } main { padding: 8px 10px 10px; gap: 8px; } }
   @media (pointer: coarse) { .btn { min-height: 48px; padding: 12px 16px; } footer button { padding: 10px 0; } }
   @media (prefers-reduced-motion: reduce) { .bot.thinking .face .led { animation: none; } }
+
+  /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
+     and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
+  :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .q { border-radius: 14px 14px 4px 14px; }
+  .a { border-radius: 4px 14px 14px 14px; }
+  .lib, .verdict, .lesson, .howto .pic { border-radius: 12px; }
+  .btn { border-radius: 12px; }
+  .card { border-radius: 18px; }
+  .earned span { border-radius: 999px; }
 </style>
 </head>
 <body>

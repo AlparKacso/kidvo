@@ -146,6 +146,16 @@
   @media (pointer: coarse) { .toggle button { min-height: 42px; font-size: 13px; } .btn { min-height: 48px; } .choices .btn { padding: 13px 14px; } footer button { padding: 10px 0; } }
   @media (max-width: 520px), (max-height: 480px) { [data-band="explorers"] .cloud { font-size: 17px; } }
   @media (prefers-reduced-motion: reduce) { .bot.thinking .face .led { animation: none; } }
+
+  /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
+     and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
+  :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .card { border-radius: 18px; }
+  .steps, .test .big, .res, .lesson { border-radius: 12px; }
+  .fruit, .mem-item, .basket .fruit { border-radius: 12px; }
+  .toggle button, .btn { border-radius: 10px; }
+  .bar .track { border-radius: 999px; }
+  .earned span { border-radius: 999px; }
 </style>
 </head>
 <body>

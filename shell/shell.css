@@ -691,3 +691,59 @@ body[data-view="play"] .win-btns [data-act="max"] { display: none; }
   #topbar { gap: 6px; padding-right: 6px; }
   .tb-brand { font-size: 0; gap: 0; }
 }
+
+/* ---------- look C, "friendly bold" (2026-12-21) ----------
+   Chosen over today's look and a softer pastel one (promo/design-mock-soft.html): kidvo keeps its ink outlines and
+   hard shadows, so it stays confident rather than babyish, and gains rounded corners, a rounded font, a warm cream
+   paper and a clear blue day sky. The pixel art does not change. The rounded font is the system's own (Safari:
+   ui-rounded; elsewhere Arial Rounded where installed, else the normal system font), so no font files are loaded.
+   Kept as one block at the end so the step can be judged, and undone, as a whole. */
+:root {
+  --font-ui: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --paper: #fff8ea;      /* warm cream instead of grey-white */
+  --paper-2: #f3e7cc;    /* unfocused title bars */
+  --r: 16px;             /* cards, windows, panels */
+  --r-s: 10px;           /* buttons, small boxes */
+}
+/* The day sky: a clear blue instead of the lilac periwinkle (dawn, dusk and night keep their colours). */
+#sky { --s1: #4a63e0; --s2: #5470e4; --s3: #607de8; --s4: #6d8aec; --s5: #7c98f0; --h1: #4a5fcf; --h2: #3b4fbd; }
+#desktop { --desk: #5a72e4; --desk-dot: #4d64d6; }
+
+/* Top bar */
+.lang-btn, #speak, .view-btn, #views { border-radius: 8px; }
+#views { overflow: hidden; }
+#lang-menu, #start-menu, .toast { border-radius: 12px; overflow: hidden; }
+.lang-item { border-radius: 6px; }
+
+/* Windows (full sheets on compact screens stay square, below) */
+.win { border-radius: var(--r); overflow: hidden; }
+.win.max { border-radius: 0; }
+.win-btns button, body[data-view="play"] .win-back { border-radius: 8px; }
+.win-title, .win-by { letter-spacing: 0; }
+
+/* The games page */
+.intro-h { letter-spacing: -.02em; }
+.intro-for { border-radius: 999px; padding: 6px 16px; }
+.intro-for .ages { border-radius: 999px; }
+.intro-p, .intro-note, .note { border-radius: var(--r); }
+.note .tip-n { border-radius: var(--r-s); }
+.card { border-radius: 18px; overflow: hidden; }
+.card-art { border-radius: 0; }
+.band { border-radius: 999px; padding: 3px 7px 2px; }
+.card-play { border-radius: 12px; box-shadow: 0 4px 0 var(--ink); }
+.card-play:active { box-shadow: 0 1px 0 var(--ink); }
+
+/* Built-in windows: buttons, numbers, lists */
+.btn { border-radius: var(--r-s); box-shadow: 0 3px 0 var(--ink); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.rules li::before { border-radius: 8px; }
+.doc code { border-radius: 4px; }
+.crew-list { border-radius: 12px; }
+.buddy { border-radius: 8px; }
+
+/* Desktop taskbar */
+#start-btn, .task, .tray-btn { border-radius: 8px; }
+
+@media (max-width: 700px), (max-height: 500px), (pointer: coarse) and (max-width: 1100px) {
+  .win, body[data-view="play"] .win { border-radius: 0; }
+}
