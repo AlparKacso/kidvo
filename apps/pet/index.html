@@ -86,7 +86,10 @@
 <script>
 (() => {
   const { GW, compose, paint } = VoSprites;
-  const S = 3; // pixel scale
+  // Pixel scale: 4 on laptops and bigger, 3 where room is short (phones, small windows). At 4 his tallest ride is
+  // 131px, which still fits the sky above the first row of cards.
+  const scaleFor = (w, h) => (w >= 1000 && h >= 560 ? 4 : 3);
+  let S = scaleFor(innerWidth, innerHeight);
   const SNACK_COLORS = ['#ff6b5b', '#7be0c3', '#ffd23f', '#9ec5ff', '#ff8fab', '#6f7bd6'];
   const t = (k, v) => kidvo.t(k, v);
 
@@ -102,7 +105,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
   }
-  addEventListener('resize', size);
+  addEventListener('resize', () => { size(); if (S !== scaleFor(W, H)) { S = scaleFor(W, H); rebuild(); } });
   size();
 
   /* ---------- what Vo has grown (kept in kidvo.store under "vo") ---------- */
