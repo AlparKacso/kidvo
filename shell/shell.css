@@ -752,3 +752,6 @@ body[data-view="play"] .win-btns [data-act="max"] { display: none; }
 /* Explorers (7–9) read printed capitals first, as inside the games (shell/sdk.js): the cards they pick a game from,
    the tips and the game's title bar. Texts for grown-ups keep their normal letters. */
 body[data-band="explorers"] :is(.card-name, .card-desc, .card-play, .guide, .win-title) { text-transform: uppercase; }
+body[data-band="explorers"] :is(.card-name, .card-desc, .card-play, .guide *, .win-title) { letter-spacing: .07em; }
+/* Wide capitals take a fourth line: room for it on every card, so the cards stay level. */
+body[data-band="explorers"] .card-desc { min-height: calc(4 * 1.45em); }

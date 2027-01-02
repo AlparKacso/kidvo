@@ -17,10 +17,9 @@
   html, body { margin: 0; height: 100%; }
   body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); display: flex; flex-direction: column; position: relative; }
   .top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 2px solid var(--ink); background: #fff; }
-  .face { width: 38px; height: 38px; border-radius: 50%; background: var(--sunny); border: 2px solid var(--ink); position: relative; flex: none; }
-  .face::before, .face::after { content: ""; position: absolute; top: 12px; width: 5px; height: 7px; border-radius: 3px; background: var(--ink); }
-  .face::before { left: 10px; } .face::after { right: 10px; }
-  .face i { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 8px; border: 2.5px solid var(--ink); border-top: 0; border-radius: 0 0 12px 12px; }
+  .face, .face svg { display: block; width: 48px; height: 48px; flex: none; }
+  .typing-now .face svg { animation: shine 1.2s ease-in-out infinite; }
+  @keyframes shine { 50% { transform: rotate(12deg) scale(1.06); } }
   .who { flex: 1; min-width: 0; }
   .who b { display: block; font-size: 16px; }
   .who small { color: var(--soft); font: 700 11.5px var(--mono); }
@@ -73,7 +72,7 @@
   .howto { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .howto li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; font: 600 17px/1.35 var(--sans); }
   .howto .pic { width: 56px; height: 56px; display: grid; place-items: center; background: var(--bg); border: 2px solid var(--ink); }
-  .howto svg { width: 44px; height: 44px; }
+  .howto svg { width: 48px; height: 48px; }
   /* A lost shield: broken in the coach's note, and the one at the top shakes. */
   .coach b .shield { display: inline-block; vertical-align: -3px; margin-right: 6px; }
   .shield.breaking { animation: crack .7s ease-out; }
@@ -115,16 +114,15 @@
   .card.end .btn { font-size: 20px; padding: 14px 22px; }
   @media (max-width: 420px) { .msg, .coach { max-width: 90%; } .who small { font-size: 9.5px; } }
   @media (max-height: 480px) {
-    .top { padding: 6px 10px; } .face { width: 30px; height: 30px; } .face::before, .face::after { top: 9px; } .face::before { left: 7px; } .face::after { right: 7px; } .face i { left: 7px; right: 7px; bottom: 5px; }
+    .top { padding: 6px 10px; } .face, .face svg { width: 32px; height: 32px; }
     .who small { display: none; } .chat { padding: 8px 10px; gap: 7px; } .replies { padding: 6px 10px 8px; } .reply { flex-basis: 120px; padding: 8px 10px; }
   }
   @media (pointer: coarse) { .reply { min-height: 48px; font-size: 15px; } .btn { padding: 13px 16px; } footer button { padding: 10px 0; } }
-  @media (prefers-reduced-motion: reduce) { .msg, .coach { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .msg, .coach, .typing-now .face svg { animation: none; } }
 
   /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
      and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
   :root { --mono: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .face { border-radius: 10px; }
   .msg, .typing { border-radius: 14px; }
   .reply, .btn { border-radius: 12px; }
   .card { border-radius: 18px; }
@@ -133,8 +131,8 @@
 </style>
 </head>
 <body>
-  <div class="top">
-    <span class="face" aria-hidden="true"><i></i></span>
+  <div class="top" id="top">
+    <span class="face" id="face" aria-hidden="true"></span>
     <span class="who"><b>Sunny</b><small id="label"></small></span>
     <span class="meta"><span id="progress"></span><span class="shields" id="shields"></span></span>
   </div>
@@ -188,6 +186,14 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const scroll = () => { $('chat').scrollTop = $('chat').scrollHeight; };
 
+  /* ---------- pixel art ---------- */
+  // Sunny is a little sun (rows as for kidvo.sprite in sdk.js): as friendly as can be, which is the lesson, because
+  // friendly is not the same as safe. It sways while it types.
+  const SUN = ['.......OO.......', '..O..........O..', '...O.KKKKKK.O...', '....KYYYYYYK....', '...KYYYYYYYYK...', '..KYYYYYYYYYYK..', '..KYKKYYYYKKYK..', 'O.KYKKYYYYKKYK.O',
+    'O.KYYYYYYYYYYK.O', '..KPYKYYYYKYPK..', '..KYYYKKKKYYYK..', '...KYYYYYYYYK...', '....KYYYYYYK....', '...O.KKKKKK.O...', '..O..........O..', '.......OO.......'];
+  const sun = scale => kidvo.sprite(SUN, { colors: { O: '#ff9a3c', P: '#ff9d8f' }, scale });
+  $('face').append(sun());
+
   let shownShields = 0; // the shields last drawn, so the one just lost can shake
   function renderTop() {
     $('label').textContent = tv('label');
@@ -214,12 +220,14 @@
     const token = roundId;
     const dots = el('div', 'typing', '...');
     $('chat').append(dots); scroll();
+    $('top').classList.add('typing-now');
     await wait(650);
     dots.remove();
+    $('top').classList.remove('typing-now');
     if (token !== roundId) return;
     const n = el('div', 'msg sunny');
-    line(n, () => { n.textContent = t(key); });
-    kidvo.speak(t(key), { fresh });
+    line(n, () => { n.textContent = tv(key); });
+    kidvo.speak(tv(key), { fresh });
   }
   // Explorers read the same three short answers under every question: tell, do not tell, ask a grown-up.
   const opt = key => (band === 'explorers' && /^(share|answer)_/.test(key) ? t('opt_tell') : tv(key));
@@ -503,7 +511,7 @@
   /* ---------------- how to play: Explorers see it once, before their first round ---------------- */
   // Pictures first, one short line each. Kept in this game's storage; "start over" shows it again.
   const PIC = {
-    sunny: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#ffe27a" stroke="#191833" stroke-width="3"/><rect x="16" y="16" width="4" height="7" rx="2" fill="#191833"/><rect x="28" y="16" width="4" height="7" rx="2" fill="#191833"/><path d="M16 29q8 8 16 0" fill="none" stroke="#191833" stroke-width="3" stroke-linecap="round"/></svg>',
+    sunny: () => sun(3),
     shields: '<svg viewBox="0 0 48 48"><path d="M5 12h16v11c0 7-4 11-8 13c-4-2-8-6-8-13z" fill="#ff8fab" stroke="#191833" stroke-width="3" stroke-linejoin="round"/><path d="M27 12h16v11c0 7-4 11-8 13c-4-2-8-6-8-13z" fill="none" stroke="#191833" stroke-width="3" stroke-dasharray="4 3" stroke-linejoin="round"/></svg>',
     grownup: '<svg viewBox="0 0 48 48"><circle cx="15" cy="12" r="6" fill="#c6f3e3" stroke="#191833" stroke-width="3"/><path d="M7 45V29a8 8 0 0 1 16 0v16" fill="#c6f3e3" stroke="#191833" stroke-width="3"/><circle cx="35" cy="25" r="5" fill="#ffe27a" stroke="#191833" stroke-width="3"/><path d="M29 45v-8a6 6 0 0 1 12 0v8" fill="#ffe27a" stroke="#191833" stroke-width="3"/><path d="M31 6a5 5 0 1 1 6 5v3" fill="none" stroke="#191833" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="19" r="1.8" fill="#191833"/></svg>'
   };
@@ -519,7 +527,7 @@
       const card = el('div', 'card');
       const list = el('ol', 'howto');
       for (const [pic, key] of [['sunny', 'howto1'], ['shields', 'howto2'], ['grownup', 'howto3']]) {
-        const p = el('span', 'pic'); p.setAttribute('aria-hidden', 'true'); p.innerHTML = PIC[pic];
+        const p = el('span', 'pic'); p.setAttribute('aria-hidden', 'true'); if (typeof PIC[pic] === 'string') p.innerHTML = PIC[pic]; else p.append(PIC[pic]());
         const li = el('li'); li.append(p, el('span', null, t(key))); list.append(li);
       }
       const go = el('button', 'btn', t('howtoGo')); go.type = 'button';
