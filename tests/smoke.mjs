@@ -683,6 +683,9 @@ async function run(name) {
       // Confident Nonsense: the question stands right above its answer and its buttons; the library opens as a book.
       f = await openGame('nonsense');
       await go(f);
+      // The question stands alone long enough for a 7-year-old to read it; only then comes the answer.
+      await phone.waitForTimeout(3500);
+      if (await f.evaluate(() => !document.querySelector('.big-q') || !document.querySelector('.dots') || document.querySelector('.calls'))) throw new Error('the answer came before the question could be read');
       await f.waitForSelector('.calls', { timeout: 5000 });
       const quiz = await f.evaluate(() => {
         const box = s => document.querySelector(s).getBoundingClientRect();

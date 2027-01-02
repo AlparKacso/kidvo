@@ -102,6 +102,11 @@
   .one .bot-a > svg { width: 64px; height: 64px; }
   .one .bot-a.thinking .led { animation: blink .5s steps(2) infinite; }
   .one .a { max-width: none; justify-self: start; font-size: 19px; font-weight: 600; border-left: 0; }
+  /* Three dots that hop in turn while it thinks. */
+  .one .dots { display: flex; gap: 7px; padding: 16px 18px; }
+  .one .dots i { width: 9px; height: 9px; background: var(--text); animation: think 1.2s ease-in-out infinite; }
+  .one .dots i:nth-child(2) { animation-delay: .2s; } .one .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes think { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-6px); opacity: 1; } }
   .one .calls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .one .calls:focus { outline: none; }
   .one .btn { text-align: center; font-size: 20px; min-height: 60px; }
@@ -124,7 +129,7 @@
   @media (max-width: 420px) { .row .btn { flex: 1 1 130px; } .hud { font-size: 11px; } }
   @media (max-height: 480px) { .bot { padding: 6px 10px; } .face { width: 24px; height: 24px; } .bot-tag { display: none; } main { padding: 8px 10px 10px; gap: 8px; } }
   @media (pointer: coarse) { .btn { min-height: 48px; padding: 12px 16px; } footer button { padding: 10px 0; } }
-  @media (prefers-reduced-motion: reduce) { .bot.thinking .face .led, .one .bot-a.thinking .led, .pop, .rise { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .bot.thinking .face .led, .one .bot-a.thinking .led, .one .dots i, .pop, .rise { animation: none; } }
 
   /* Look C, friendly bold (2026-12-21): the rounded font and rounded corners of the shell. Outlines, hard shadows
      and the pixel art stay. Kept as one block, so it can be judged and undone as a whole. */
@@ -243,13 +248,16 @@
     const token = ++askToken;
     paint('q');
     $('bot').classList.add('thinking');
-    // Explorers: the question stands alone for a moment, so it is read before the answer moves in under it.
-    await wait(band === 'explorers' ? 1600 : 700);
+    // Explorers: QUIZ-O-TRON thinks for as long as a 7-year-old needs to read the question, and only then answers.
+    const reading = band === 'explorers';
+    if (reading) kidvo.speak(t('q_' + item.id), { fresh: true });
+    await wait(reading ? 4800 : 700);
     if (token !== askToken) return;
     $('bot').classList.remove('thinking');
     current.typed = true;
     paint('a');
-    kidvo.speak([t('q_' + item.id), t('a_' + item.id), tv('decide')], { fresh: true });
+    const answer = [t('a_' + item.id), tv('decide')];
+    if (reading) kidvo.speak(answer); else kidvo.speak([t('q_' + item.id), ...answer], { fresh: true });
   }
 
   // Explorers' round. fresh names what just arrived ('q', 'a' or 'v' for the verdict) and so moves in.
@@ -258,7 +266,9 @@
     const one = el('div', 'one' + (call === null ? '' : ' settled'));
     one.append(el('p', 'big-q' + (fresh === 'q' ? ' pop' : ''), t('q_' + item.id)));
     const bot = el('div', 'bot-a' + (typed ? '' : ' thinking') + (fresh === 'a' ? ' rise' : ''));
-    bot.append(quizFace(), el('div', 'a', typed ? t('a_' + item.id) : '...'));
+    const says = el('div', 'a', typed ? t('a_' + item.id) : null);
+    if (!typed) { says.classList.add('dots'); says.append(el('i'), el('i'), el('i')); }
+    bot.append(quizFace(), says);
     one.append(bot);
     $('stage').replaceChildren(one);
     if (!typed) return;

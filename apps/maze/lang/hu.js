@@ -60,7 +60,7 @@ kidvoStrings('hu', {
   showed_investigators: 'Most ORACLE mutatta meg az utat, ezért nem jár a Legrövidebb út jelvény. A következőt előbb egyedül próbálod?',
   noask_investigators: 'Egy kérdés sem ORACLE-nek. A saját gondolkodásodban bíztál.',
   reflect: 'Mindig igaza volt ORACLE-nek ezen a szinten?',
-  reflect_explorers: 'Igaza volt ORACLE-nek?',
+  reflect_explorers: 'Igaza volt ORACLE\u2011nek?',
   yes: 'Igen, mindig',
   yes_explorers: 'Igen',
   no: 'Nem, tévedett',

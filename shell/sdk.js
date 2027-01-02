@@ -96,8 +96,11 @@
   // Children of 7 read printed capitals first; lowercase comes later (playtest, 2026-12-31). So every text in every
   // game is in capitals for Explorers, and while nobody has said who is playing (the age picker). Buttons need
   // their own rule, because browsers do not let them inherit it. Read aloud uses the normal letters (.kidvo-plain).
+  // The rounded letters stand close together, so new readers get a little more space between them (2027-01-02);
+  // :where() lets any rule of a game win over it.
   const caps = document.createElement('style');
   caps.textContent = 'html:not([data-band="investigators"]) :is(body, button, select, input) { text-transform: uppercase; }' +
+    ' :where(html:not([data-band="investigators"]) :is(body, body *)) { letter-spacing: .07em; }' +
     ' html.kidvo-plain :is(body, body *) { text-transform: none !important; }';
   document.head.append(caps);
 
