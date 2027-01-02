@@ -88,6 +88,7 @@ Bus protocol (postMessage, `{kidvo:1, kind}`): app→shell `hello`, `sub`, `emit
 
 ## Backlog
 
+- **Train the Sorter for ages 7–9: think it through first, then build** (playtest with a 7-year-old, 2027-01-02). Sorting the fruit was clear. She got lost when the questions came: judging SORT-1's guesses, then "why was it wrong?". Too much text, and it is not clear what to do. Seen so far: "SORT-1" in every line is only extra words ("SORT-1 says: apple", "SORT-1 is right", "SORT-1 is wrong"), so the two answers could be just "Yes, right" and "No, wrong". Open question: how the part after the sorting can teach the same lesson in fewer, simpler steps. Alpár wants to talk about it before anything changes.
 - More games for the skills not yet covered, open for contributors as issues #1 Real or Robot? (`spot-ai-made`), #2 Better Question (`ask-better-questions`), #3 Your idea matters (`your-idea-matters`).
 - Robot Maze plan-then-walk for Investigators (levels 5–8), after a replay shows whether the tighter mazes were enough.
 - An education co-curator and a written review checklist.
