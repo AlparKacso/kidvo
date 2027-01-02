@@ -115,4 +115,19 @@ const { counter, grow, merge, fresh, clean, ridesAt, RIDES, LAST, GAP } = vo.VoB
   assert.match(shell, /case 'modal': \{\s*if \(!mayModal\(apps\.get\(ctx\.appId\)\)\) return;/, "the shell's modal message checks mayModal first");
 }
 
+// Desktop Finnish: the menu offers Suomi, every English key is translated, and placeholders stay intact.
+{
+  const sandbox = { window: {} };
+  vm.runInNewContext(readFileSync(new URL('../shell/i18n.js', import.meta.url), 'utf8'), sandbox);
+  const i18n = sandbox.window.KIDVO_I18N;
+  assert.equal(i18n.languages.fi, 'Suomi', 'the desktop language menu offers Finnish');
+  const en = i18n.strings.en, fi = i18n.strings.fi || {};
+  assert.deepEqual(Object.keys(fi).sort(), Object.keys(en).sort(), 'Finnish has every desktop string');
+  const holes = s => (s.match(/\{[a-z]+\}/g) || []).sort();
+  for (const k of Object.keys(en)) {
+    assert.ok(fi[k] && fi[k].trim(), `Finnish "${k}" is not empty`);
+    assert.deepEqual(holes(fi[k]), holes(en[k]), `Finnish "${k}" keeps its placeholders`);
+  }
+}
+
 console.log('Rules hold.');
